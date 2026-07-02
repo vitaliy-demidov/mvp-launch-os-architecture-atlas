@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP Launch OS — Interactive Architecture Atlas</title>
+  <meta name="description" content="Интерактивная executive-презентация архитектуры MVP Launch OS: от идеи до запуска, QA, поддержки и новой итерации.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23101419'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='800' fill='white'%3EOS%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --paper: #f7f5ef;
+      --paper-2: #eef2f4;
+      --ink: #101419;
+      --muted: #5e6570;
+      --soft: #8b929d;
+      --line: rgba(16, 20, 25, .14);
+      --line-strong: rgba(16, 20, 25, .28);
+      --surface: #ffffff;
+      --dark: #101419;
+      --dark-2: #1f2730;
+      --blue: #245dff;
+      --green: #18865b;
+      --gold: #a66b12;
+      --rose: #c4554d;
+      --blue-soft: #e4ebff;
+      --green-soft: #e4f4ec;
+      --gold-soft: #f5ead7;
+      --rose-soft: #f8e4e1;
+      --shadow: 0 26px 70px rgba(32, 28, 20, .12);
+      --radius: 8px;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .wrap { width: min(1440px, calc(100vw - 32px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 245, 239, .86);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    .nav-inner {
+      min-height: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--dark);
+      color: #fff;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+    .brand b { display: block; font-size: 15px; }
+    .brand span {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .btn {
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      color: var(--ink);
+      padding: 0 15px;
+      font-weight: 800;
+      transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    .btn.icon {
+      width: 44px;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .btn.primary {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #fff;
+    }
+    .btn:hover { transform: translateY(-1px); background: #fff; }
+    .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+    .btn:focus-visible,
+    .step-btn:focus-visible,
+    .route-node:focus-visible,
+    .action-btn:focus-visible,
+    .dot:focus-visible,
+    .presenter-close:focus-visible {
+      outline: 3px solid rgba(36, 93, 255, .32);
+      outline-offset: 3px;
+    }
+    .progress-line {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 64px;
+      height: 3px;
+      z-index: 45;
+      background: rgba(16, 20, 25, .08);
+    }
+    .progress-line span {
+      display: block;
+      width: 11.11%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green), var(--gold));
+      transition: width .28s ease;
+    }
+
+    body.presenting { overflow: hidden; }
+    .presenter {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background:
+        radial-gradient(circle at 82% 14%, rgba(36, 93, 255, .24), transparent 30%),
+        radial-gradient(circle at 14% 86%, rgba(24, 134, 91, .22), transparent 30%),
+        #080c10;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.985);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    body.presenting .presenter {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+    .presenter-top {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      background: rgba(8, 12, 16, .76);
+      backdrop-filter: blur(18px);
+    }
+    .presenter-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .presenter-brand i {
+      font-style: normal;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: var(--dark);
+      font-weight: 900;
+    }
+    .presenter-brand b { display: block; font-size: 14px; }
+    .presenter-brand span {
+      display: block;
+      color: rgba(255,255,255,.56);
+      font: 10px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .presenter-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .presenter-close {
+      min-height: 44px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      padding: 0 14px;
+      font-weight: 800;
+    }
+    .presenter-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 72px;
+      height: 3px;
+      background: rgba(255,255,255,.12);
+    }
+    .presenter-progress span {
+      display: block;
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, #fff, #8fb0ff, #83e4b7, #ffd78b);
+      transition: width .28s ease;
+    }
+    .presenter-grid {
+      width: min(1500px, calc(100vw - 32px));
+      height: calc(100dvh - 72px);
+      margin: 0 auto;
+      padding: 28px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) 420px;
+      gap: 18px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+    .presenter-main,
+    .presenter-side {
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.07);
+      box-shadow: 0 30px 100px rgba(0,0,0,.34);
+      min-width: 0;
+    }
+    .presenter-main {
+      padding: 28px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+    .presenter-main h2 {
+      margin: 12px 0 12px;
+      font-size: clamp(56px, 7vw, 118px);
+      line-height: .88;
+      letter-spacing: 0;
+      max-width: 980px;
+    }
+    .presenter-main p {
+      margin: 0;
+      max-width: 780px;
+      color: rgba(255,255,255,.70);
+      font-size: 21px;
+      line-height: 1.36;
+    }
+    .presenter-visual {
+      position: relative;
+      min-height: 280px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.14);
+      background:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+      background-size: 42px 42px, 42px 42px, auto;
+      overflow: hidden;
+    }
+    .presenter-word {
+      position: absolute;
+      left: 26px;
+      top: 22px;
+      font-size: clamp(74px, 10vw, 170px);
+      line-height: .82;
+      font-weight: 900;
+      letter-spacing: 0;
+      color: #fff;
+      max-width: calc(100% - 52px);
+      overflow-wrap: anywhere;
+    }
+    .presenter-artifact {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 220px;
+      color: rgba(255,255,255,.72);
+    }
+    .presenter-artifact b {
+      display: block;
+      color: #fff;
+      margin-top: 6px;
+      font-size: 18px;
+    }
+    .presenter-rail {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+    }
+    .presenter-rail button {
+      min-height: 42px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.72);
+      font: 12px var(--mono);
+    }
+    .presenter-rail button.active {
+      background: #fff;
+      color: var(--dark);
+    }
+    .presenter-side {
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      overflow: auto;
+    }
+    .presenter-card {
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.08);
+      padding: 14px;
+    }
+    .presenter-card h3 {
+      margin: 8px 0 10px;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    .presenter-card p {
+      margin: 0;
+      color: rgba(255,255,255,.66);
+      line-height: 1.36;
+    }
+    .presenter-signals {
+      display: grid;
+      gap: 8px;
+    }
+    .presenter-signal {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: rgba(255,255,255,.06);
+    }
+    .presenter-signal code {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      color: var(--dark);
+      font: 10px var(--mono);
+    }
+    .presenter-signal b { display: block; font-size: 13px; }
+    .presenter-signal span {
+      display: block;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      line-height: 1.3;
+      margin-top: 3px;
+    }
+    .presenter-action-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .presenter-action-grid .action-btn {
+      border-color: rgba(255,255,255,.20);
+    }
+
+    .hero {
+      padding: 58px 0 28px;
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .hero-copy {
+      min-height: 560px;
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      color: var(--muted);
+      font: 11px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    h1 {
+      margin: 20px 0 20px;
+      font-size: 92px;
+      line-height: .9;
+      letter-spacing: 0;
+      max-width: 900px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1.38;
+      max-width: 760px;
+      margin: 0;
+    }
+    .lead b { color: var(--ink); }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 34px;
+    }
+    .metric {
+      min-height: 116px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: #fafafa;
+    }
+    .metric strong {
+      display: block;
+      font-size: 38px;
+      line-height: 1;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric span { color: var(--muted); line-height: 1.32; }
+    .hero-board {
+      min-height: 560px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+    .board-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+    .board-top h2 {
+      font-size: 42px;
+      line-height: 1;
+      margin: 12px 0 0;
+      letter-spacing: 0;
+      max-width: 460px;
+    }
+    .board-tag {
+      border: 1px solid rgba(255, 255, 255, .22);
+      color: rgba(255, 255, 255, .78);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font: 11px var(--mono);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hero-map {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 26px;
+      top: 170px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background:
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size: 42px 42px;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .map-path {
+      position: absolute;
+      left: 46px;
+      right: 46px;
+      top: 50%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fff, var(--blue), #7bd4aa, #f2c56b);
+    }
+    .map-chip {
+      position: absolute;
+      left: 34px;
+      bottom: 30px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .08);
+      border-radius: var(--radius);
+      padding: 16px;
+      max-width: 320px;
+      color: rgba(255,255,255,.78);
+      line-height: 1.35;
+    }
+    .map-chip b {
+      display: block;
+      color: #fff;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    .map-point {
+      position: absolute;
+      top: calc(50% - 19px);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font: 12px var(--mono);
+      background: #fff;
+      color: var(--dark);
+      border: 3px solid var(--dark);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.35);
+    }
+    .map-point:nth-child(2) { left: 8%; }
+    .map-point:nth-child(3) { left: 20%; top: calc(50% - 72px); background: var(--blue-soft); }
+    .map-point:nth-child(4) { left: 33%; }
+    .map-point:nth-child(5) { left: 46%; top: calc(50% - 72px); background: var(--green-soft); }
+    .map-point:nth-child(6) { left: 58%; }
+    .map-point:nth-child(7) { left: 70%; top: calc(50% - 72px); background: var(--gold-soft); }
+    .map-point:nth-child(8) { left: 82%; }
+    .map-point:nth-child(9) { left: 92%; top: calc(50% - 72px); background: var(--rose-soft); }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 10px 0 42px;
+    }
+    .principle {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.74);
+      min-height: 144px;
+      padding: 18px;
+    }
+    .principle b {
+      display: block;
+      font-size: 23px;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .principle span {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .atlas-band {
+      background: #fff;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 24px 0 72px;
+    }
+    .atlas {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr) 390px;
+      gap: 14px;
+      align-items: start;
+    }
+    .rail,
+    .stage,
+    .work-panel,
+    .inspector-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 18px 50px rgba(32, 28, 20, .08);
+    }
+    .rail {
+      position: sticky;
+      top: 82px;
+      padding: 12px;
+    }
+    .rail h2 {
+      font-size: 22px;
+      margin: 8px 8px 14px;
+      line-height: 1.1;
+    }
+    .step-btn {
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 9px;
+      align-items: center;
+      margin: 2px 0;
+      transition: background .18s ease, color .18s ease;
+    }
+    .step-btn:hover { background: #f1f4f7; }
+    .step-btn.active { background: var(--dark); color: #fff; }
+    .step-btn i {
+      font-style: normal;
+      color: var(--blue);
+      font: 11px var(--mono);
+    }
+    .step-btn.active i { color: #8ee2ba; }
+    .step-btn b { display: block; font-size: 13px; }
+    .step-btn span span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .step-btn.active span span { color: rgba(255,255,255,.66); }
+    .stage {
+      padding: 18px;
+      min-height: 742px;
+    }
+    .stage-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+    }
+    .stage h2 {
+      font-size: 68px;
+      line-height: .95;
+      letter-spacing: 0;
+      margin: 10px 0 12px;
+      max-width: 820px;
+    }
+    .stage-line {
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.35;
+      margin: 0;
+      max-width: 800px;
+    }
+    .tag {
+      min-height: 38px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #123388;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      font: 11px var(--mono);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .visual {
+      position: relative;
+      min-height: 328px;
+      margin-top: 18px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(rgba(16,20,25,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16,20,25,.05) 1px, transparent 1px),
+        linear-gradient(135deg, #fbfcff 0%, #e9eff8 52%, #f6ecd9 100%);
+      background-size: 36px 36px, 36px 36px, auto;
+    }
+    .big-word {
+      position: absolute;
+      left: 22px;
+      top: 20px;
+      font-size: 82px;
+      line-height: .9;
+      font-weight: 900;
+      letter-spacing: 0;
+      color: var(--dark);
+      max-width: calc(100% - 44px);
+      overflow-wrap: anywhere;
+    }
+    .route-line {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      bottom: 72px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--dark), var(--blue), var(--green), var(--gold), var(--rose));
+    }
+    .route-node {
+      position: absolute;
+      bottom: 50px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--dark);
+      font: 13px var(--mono);
+      display: grid;
+      place-items: center;
+      transform: translateX(-50%);
+      transition: transform .18s ease, background .18s ease, color .18s ease;
+    }
+    .route-node.done { background: var(--dark); color: #fff; }
+    .route-node.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      transform: translateX(-50%) translateY(-7px);
+    }
+    .artifact-chip {
+      position: absolute;
+      right: 22px;
+      top: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.82);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      min-width: 176px;
+    }
+    .artifact-chip span {
+      display: block;
+      color: var(--muted);
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .artifact-chip b { font-size: 16px; }
+    .facts,
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .fact {
+      min-height: 116px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fafafa;
+      padding: 14px;
+    }
+    .fact b { display: block; font-size: 14px; margin-bottom: 10px; }
+    .fact span { color: var(--muted); line-height: 1.35; }
+    .action-btn {
+      min-height: 52px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 14px;
+      font-weight: 850;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .action-btn:hover { transform: translateY(-1px); background: #f7f8fb; }
+    .action-btn.main { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .action-btn.blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .action-btn.green { background: var(--green); color: #fff; border-color: var(--green); }
+    .action-btn.gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .side {
+      position: sticky;
+      top: 82px;
+      display: grid;
+      gap: 12px;
+    }
+    .work-panel {
+      padding: 10px;
+      background: var(--dark);
+      color: #fff;
+      border-color: rgba(255,255,255,.16);
+    }
+    .screen {
+      min-height: 514px;
+      border-radius: var(--radius);
+      background: #f8f8f4;
+      color: var(--ink);
+      padding: 16px;
+      overflow: hidden;
+    }
+    .screen-status {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font: 11px var(--mono);
+    }
+    .surface-title {
+      font-size: 34px;
+      line-height: 1;
+      margin: 0 0 10px;
+      letter-spacing: 0;
+    }
+    .surface-copy {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.34;
+    }
+    .signal {
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 10px;
+      margin: 8px 0;
+    }
+    .signal code {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: #123388;
+      font: 11px var(--mono);
+    }
+    .signal b { display: block; font-size: 13px; }
+    .signal span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .signal i {
+      font-style: normal;
+      color: var(--soft);
+      font: 10px var(--mono);
+      text-transform: uppercase;
+    }
+    .surface-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .surface-actions .action-btn:first-child { grid-column: 1 / -1; }
+    .dots {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: 5px;
+    }
+    .dot {
+      min-height: 32px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(255,255,255,.72);
+      font: 11px var(--mono);
+    }
+    .dot.active { background: #fff; color: var(--dark); }
+    .inspector-panel {
+      padding: 16px;
+    }
+    .inspector-panel h3 {
+      font-size: 28px;
+      line-height: 1;
+      margin: 10px 0;
+      letter-spacing: 0;
+    }
+    .inspector-panel p {
+      color: var(--muted);
+      line-height: 1.38;
+      margin: 0;
+    }
+    .why {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .deep {
+      padding: 72px 0;
+      background: var(--paper);
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 26px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 58px;
+      line-height: .98;
+      letter-spacing: 0;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 18px;
+    }
+    .kit-grid,
+    .cycle-grid,
+    .ledger-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .kit-grid { grid-template-columns: repeat(2, 1fr); margin-bottom: 52px; }
+    .kit {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      min-height: 260px;
+    }
+    .kit.dark { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .kit h3 {
+      font-size: 34px;
+      line-height: 1;
+      margin: 8px 0 16px;
+      letter-spacing: 0;
+    }
+    .kit ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.72;
+    }
+    .kit.dark ul { color: rgba(255,255,255,.72); }
+    .cycle-grid { grid-template-columns: repeat(3, 1fr); margin-bottom: 52px; }
+    .cycle-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      min-height: 210px;
+    }
+    .cycle-card i {
+      font-style: normal;
+      color: var(--blue);
+      font: 11px var(--mono);
+    }
+    .cycle-card h3 {
+      font-size: 24px;
+      line-height: 1.02;
+      margin: 24px 0 10px;
+      letter-spacing: 0;
+    }
+    .cycle-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+    .ledger-grid { grid-template-columns: repeat(3, 1fr); }
+    .ledger-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 150px;
+    }
+    .ledger-card b { display: block; margin-bottom: 8px; }
+    .ledger-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 14px;
+    }
+    .ledger-card span {
+      display: inline-flex;
+      margin-top: 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #123388;
+      padding: 7px 9px;
+      font: 10px var(--mono);
+      text-transform: uppercase;
+    }
+    .handoff {
+      margin-top: 18px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .handoff h2 {
+      margin: 10px 0 12px;
+      font-size: 42px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    .handoff p {
+      color: rgba(255,255,255,.68);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .handoff code {
+      display: block;
+      white-space: pre-wrap;
+      color: rgba(255,255,255,.72);
+      font: 12px/1.55 var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+    @media (max-width: 1180px) {
+      .hero,
+      .atlas,
+      .section-head,
+      .handoff { grid-template-columns: 1fr; }
+      .rail,
+      .side { position: relative; top: auto; }
+      .hero-copy,
+      .hero-board { min-height: auto; }
+      .hero-map { position: relative; left: auto; right: auto; top: auto; bottom: auto; min-height: 330px; margin-top: 28px; }
+      .principles,
+      .cycle-grid,
+      .ledger-grid { grid-template-columns: repeat(2, 1fr); }
+      .stage { min-height: auto; }
+      h1 { font-size: 76px; }
+      .stage h2 { font-size: 58px; }
+      .presenter-grid {
+        grid-template-columns: 1fr;
+        overflow: auto;
+      }
+      .presenter-side { min-height: 420px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100vw - 18px); }
+      .nav-inner { align-items: flex-start; flex-direction: column; padding: 10px 0; }
+      .nav-actions { width: 100%; }
+      .nav-actions { flex-wrap: wrap; }
+      .nav-actions .btn.primary,
+      .nav-actions .btn:not(.icon) { flex: 1; }
+      .progress-line { top: 111px; }
+      .hero { padding-top: 30px; }
+      .hero-copy,
+      .hero-board,
+      .stage,
+      .kit,
+      .handoff { padding: 16px; }
+      h1 { font-size: 50px; line-height: .98; }
+      .lead,
+      .stage-line,
+      .section-head p { font-size: 17px; }
+      .hero-metrics,
+      .principles,
+      .facts,
+      .actions,
+      .kit-grid,
+      .cycle-grid,
+      .ledger-grid { grid-template-columns: 1fr; }
+      .board-top { display: block; }
+      .board-tag { display: inline-flex; margin-top: 16px; }
+      .map-chip { position: absolute; left: 14px; right: 14px; bottom: 14px; max-width: none; }
+      .map-point { width: 32px; height: 32px; font-size: 10px; }
+      .stage-head { grid-template-columns: 1fr; }
+      .stage h2,
+      .section-head h2 { font-size: 40px; }
+      .big-word { font-size: 50px; }
+      .artifact-chip { position: absolute; left: 14px; right: 14px; top: auto; bottom: 118px; min-width: 0; }
+      .route-node { width: 38px; height: 38px; font-size: 11px; }
+      .screen { min-height: 500px; }
+      .surface-title { font-size: 28px; }
+      .signal { grid-template-columns: 38px 1fr; }
+      .signal i { display: none; }
+      .surface-actions { grid-template-columns: 1fr; }
+      .presenter-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .presenter-progress { top: 122px; }
+      .presenter-grid {
+        width: calc(100vw - 18px);
+        height: calc(100dvh - 122px);
+        padding: 14px 0;
+      }
+      .presenter-main { padding: 16px; }
+      .presenter-main h2 { font-size: 44px; line-height: .94; }
+      .presenter-main p { font-size: 17px; }
+      .presenter-visual { min-height: 250px; }
+      .presenter-word { font-size: 56px; }
+      .presenter-artifact { left: 14px; right: 14px; min-width: 0; }
+      .presenter-rail { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="wrap nav-inner">
+      <div class="brand">
+        <div class="mark">OS</div>
+        <div>
+          <b>MVP Launch OS</b>
+          <span>architecture atlas</span>
+        </div>
+      </div>
+      <div class="nav-actions" aria-label="Навигация презентации">
+        <button class="btn icon" id="prevTop" aria-label="Предыдущий шаг">‹</button>
+        <button class="btn" id="presentTop">Режим показа</button>
+        <button class="btn primary" id="playTop">Провести цикл</button>
+        <button class="btn icon" id="nextTop" aria-label="Следующий шаг">›</button>
+      </div>
+    </div>
+  </nav>
+  <div class="progress-line" aria-hidden="true"><span id="slideProgress"></span></div>
+
+  <section class="presenter" id="presenter" aria-hidden="true" inert aria-label="Полноэкранный режим презентации">
+    <div class="presenter-top">
+      <div class="presenter-brand">
+        <i>OS</i>
+        <div>
+          <b>MVP Launch OS</b>
+          <span id="presenterCount">slide 01 / 09</span>
+        </div>
+      </div>
+      <div class="presenter-actions">
+        <button class="presenter-close" id="presenterPrev">Назад</button>
+        <button class="presenter-close" id="presenterPlay">Авто</button>
+        <button class="presenter-close" id="presenterNext">Дальше</button>
+        <button class="presenter-close" id="closePresenter">Закрыть</button>
+      </div>
+    </div>
+    <div class="presenter-progress" aria-hidden="true"><span id="presenterProgress"></span></div>
+    <div class="presenter-grid">
+      <section class="presenter-main">
+        <div>
+          <div class="eyebrow" id="presenterEyebrow" style="color:rgba(255,255,255,.58)">шаг 01</div>
+          <h2 id="presenterTitle">Сначала объясняем реальность.</h2>
+          <p id="presenterLine">Кто пользователь, какая боль, с чего начинается сценарий и какой результат считается успешным.</p>
+        </div>
+        <div class="presenter-visual">
+          <div class="presenter-word" id="presenterWord">СМЫСЛ</div>
+          <div class="presenter-artifact"><span class="eyebrow" style="color:rgba(255,255,255,.52)">artifact</span><b id="presenterArtifact">00. Логика работы</b></div>
+        </div>
+        <div class="presenter-rail" id="presenterRail"></div>
+      </section>
+      <aside class="presenter-side">
+        <div class="presenter-card">
+          <div class="eyebrow" style="color:rgba(255,255,255,.52)">surface</div>
+          <h3 id="presenterSurfaceTitle">00. Логика работы</h3>
+          <p id="presenterSurfaceLine">Кто пользователь, какая боль, с чего начинается сценарий и какой результат считается успешным.</p>
+        </div>
+        <div class="presenter-signals" id="presenterSignals"></div>
+        <div class="presenter-card">
+          <div class="eyebrow" style="color:rgba(255,255,255,.52)">inspector</div>
+          <h3 id="presenterInspectTitle">Описать сценарий</h3>
+          <p id="presenterInspectText">Создаёт 00. Логика работы.</p>
+        </div>
+        <div class="presenter-action-grid" id="presenterActions"></div>
+      </aside>
+    </div>
+  </section>
+
+  <main>
+    <section class="wrap hero">
+      <div class="hero-copy">
+        <div>
+          <div class="eyebrow">interactive architecture deck</div>
+          <h1>Не папка документов. Система движения.</h1>
+          <p class="lead"><b>MVP Launch OS</b> показывает, как идея проходит путь до интерфейса, техники, задач, QA, запуска и поддержки. Новый человек открывает пакет и понимает, что делать дальше.</p>
+        </div>
+        <div class="hero-metrics" aria-label="Ключевые числа">
+          <div class="metric"><strong>9</strong><span>шагов от смысла до новой итерации</span></div>
+          <div class="metric"><strong>7</strong><span>файлов достаточно для маленького MVP</span></div>
+          <div class="metric"><strong>1</strong><span>главная проверка: человек понимает систему без созвона</span></div>
+        </div>
+      </div>
+
+      <aside class="hero-board" aria-label="Карта движения продукта">
+        <div class="board-top">
+          <div>
+            <div class="eyebrow" style="color:rgba(255,255,255,.64)">route preview</div>
+            <h2>Смысл превращается в работу, которую можно принять.</h2>
+          </div>
+          <div class="board-tag">idea -> launch -> loop</div>
+        </div>
+        <div class="hero-map">
+          <div class="map-path"></div>
+          <div class="map-point">00</div>
+          <div class="map-point">03</div>
+          <div class="map-point">04</div>
+          <div class="map-point">08</div>
+          <div class="map-point">09</div>
+          <div class="map-point">10</div>
+          <div class="map-point">11</div>
+          <div class="map-point">12</div>
+          <div class="map-chip"><b>Главная мысль</b>Каждый артефакт отвечает на один вопрос и помогает следующему человеку сделать работу без догадок.</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="wrap principles" aria-label="Принципы презентации">
+      <article class="principle"><b>Один экран — одна роль</b><span>Владелец, дизайнер, разработчик и QA видят свою часть маршрута.</span></article>
+      <article class="principle"><b>Документ = действие</b><span>Файл нужен только если помогает принять решение, написать код или проверить результат.</span></article>
+      <article class="principle"><b>Минимум сначала</b><span>Для маленького MVP не нужен весь набор. Стартуем с ядра и добавляем сложность по мере роста.</span></article>
+      <article class="principle"><b>Приемка без настроения</b><span>Definition of Ready и Done превращают спор в проверяемый список.</span></article>
+    </section>
+
+    <section class="atlas-band" id="atlas">
+      <div class="wrap atlas">
+        <aside class="rail">
+          <h2>9 кадров</h2>
+          <div id="steps"></div>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-head">
+            <div>
+              <div class="eyebrow" id="eyebrow">шаг 01</div>
+              <h2 id="title">Смысл</h2>
+              <p class="stage-line" id="line">Идея описывается простыми словами.</p>
+            </div>
+            <span class="tag" id="tag">00 логика</span>
+          </div>
+          <div class="visual" id="visual"></div>
+          <div class="facts" id="facts"></div>
+          <div class="actions" id="actions"></div>
+        </section>
+
+        <aside class="side">
+          <section class="work-panel">
+            <div class="screen">
+              <div class="screen-status"><span>MVP Launch OS</span><span id="surfaceStatus">Draft</span></div>
+              <div id="surface"></div>
+            </div>
+            <div class="dots" id="dots"></div>
+          </section>
+          <section class="inspector-panel">
+            <div class="eyebrow">что создаёт действие</div>
+            <h3 id="inspectTitle">Описать сценарий</h3>
+            <p id="inspectText">Создаёт 00. Логика работы: кто пользователь, какая боль, какой результат считается успешным.</p>
+            <div class="why" id="why"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="deep">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Два режима внедрения.</h2>
+          <p>Система не заставляет сразу делать тяжелую документацию. Есть маленький набор для быстрого MVP и полный набор для проекта с командой, подрядчиками и реальным запуском.</p>
+        </div>
+        <div class="kit-grid">
+          <article class="kit dark">
+            <div class="eyebrow" style="color:rgba(255,255,255,.62)">minimum viable set</div>
+            <h3>Маленький MVP</h3>
+            <ul>
+              <li>00. Логика работы</li>
+              <li>04. PRD</li>
+              <li>06. Карта интерфейсов</li>
+              <li>05. Техническая спецификация</li>
+              <li>09. Модель данных</li>
+              <li>10. Задачи</li>
+              <li>11. QA</li>
+            </ul>
+          </article>
+          <article class="kit">
+            <div class="eyebrow">full operating set</div>
+            <h3>Серьёзный проект</h3>
+            <ul>
+              <li>паспорт, вектор владельца, метрика;</li>
+              <li>UI-прототип, proto-spec, дизайн-система;</li>
+              <li>API, роли, environments, security notes;</li>
+              <li>decision log, risks, commercial terms;</li>
+              <li>support runbook, changelog, incident log.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="section-head">
+          <h2>Полный цикл.</h2>
+          <p>Ниже та же система без интерактива: каждый шаг показывает, какой артефакт появляется и зачем он нужен следующему человеку.</p>
+        </div>
+        <div class="cycle-grid" id="cycleGrid"></div>
+
+        <div class="section-head">
+          <h2>Action ledger.</h2>
+          <p>Кнопки в этой презентации не декоративные. Каждая показывает, какой объект создаётся, какое решение фиксируется или какая проверка запускается.</p>
+        </div>
+        <div class="ledger-grid" id="ledgerGrid"></div>
+
+        <div class="handoff">
+          <div>
+            <div class="eyebrow" style="color:rgba(255,255,255,.62)">handoff</div>
+            <h2>Теперь архитектура открывается как продуктовая карта.</h2>
+            <p>Старый PPTX можно оставить как простую версию, но этот HTML лучше подходит для показа, обсуждения и дальнейшей публикации на GitHub Pages.</p>
+          </div>
+          <code>GitHub Pages: https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/
+GitHub repo: https://github.com/vitaliy-demidov/mvp-launch-os-architecture-atlas
+Local: /Users/vitalij/Documents/архитектура приложения эл/index.html
+Source document: /Users/vitalij/Documents/архитектура приложения эл/MVP_Launch_OS_Architecture_RU.md
+Simple PPTX: /Users/vitalij/Documents/архитектура приложения эл/outputs/MVP_Launch_OS_simple_presentation.pptx
+Next: compare architecture atlas vs darker cockpit version if нужна следующая подача</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        id: "sense",
+        short: "Смысл",
+        tag: "00 логика",
+        title: "Сначала объясняем реальность.",
+        line: "Кто пользователь, какая боль, с чего начинается сценарий и какой результат считается успешным.",
+        word: "СМЫСЛ",
+        artifact: "00. Логика работы",
+        status: "Draft",
+        facts: ["человек говорит обычными словами", "появляется сценарий и список вопросов", "команда видит один и тот же продукт"],
+        signals: [["Кто", "пользователь и его контекст", "input"], ["Боль", "что мешает сейчас", "risk"], ["Финал", "что считается успешным завершением", "done"]],
+        actions: [["Описать сценарий", "Создаёт 00. Логика работы: кто пользователь, какая боль, какой результат считается успешным.", "main"], ["Вытащить вопросы", "Фиксирует неизвестное до PRD, чтобы не прятать риски в голове.", ""], ["Сжать в одну формулу", "Даёт короткое объяснение продукта для нового человека.", "blue"]],
+        why: "Без этого шага команда спорит о кнопках, хотя ещё не договорилась о реальности. 00-файл удерживает человеческую логику продукта."
+      },
+      {
+        id: "frame",
+        short: "Рамка",
+        tag: "01-03",
+        title: "Рамки появляются до функций.",
+        line: "Паспорт, вектор владельца и метрика задают направление, ограничения и критерий пользы.",
+        word: "РАМКА",
+        artifact: "01-03",
+        status: "Review",
+        facts: ["владелец объясняет зачем", "система получает цель и метрику", "решения перестают плавать"],
+        signals: [["Паспорт", "ссылки, доступы, ответственные", "01"], ["Вектор", "куда владелец хочет прийти", "02"], ["Метрика", "как понять, что есть польза", "03"]],
+        actions: [["Зафиксировать владельца", "Создаёт точку ответственности: кто принимает смысл, сроки и приоритеты.", "main"], ["Выбрать метрику", "Переводит пользу из слов в наблюдаемое число.", "green"], ["Записать ограничения", "Показывает, что нельзя делать даже если идея красивая.", ""]],
+        why: "Рамка нужна, чтобы дизайн, разработка и бюджет не жили каждый в своей версии будущего."
+      },
+      {
+        id: "prd",
+        short: "PRD",
+        tag: "04 PRD",
+        title: "MVP отделяется от красивого лишнего.",
+        line: "PRD описывает, что должно быть возможно пользователю и бизнесу, но не диктует техническую реализацию.",
+        word: "MVP",
+        artifact: "04. PRD",
+        status: "Approved",
+        facts: ["владелец видит объём", "команда видит границы MVP", "post-MVP не ворует запуск"],
+        signals: [["Функции", "что входит в первую версию", "in"], ["Истории", "роль -> действие -> ценность", "user"], ["Не входит", "что откладываем сознательно", "out"]],
+        actions: [["Собрать MVP", "Фиксирует список функций первой версии и отделяет его от Post-MVP.", "main"], ["Написать user stories", "Связывает функцию с ролью и ценностью, а не с чьей-то хотелкой.", ""], ["Проверить ограничения", "Показывает edge cases, сроки, бюджет и спорные решения.", "gold"]],
+        why: "PRD защищает MVP от распухания. Это договор о том, что делаем сейчас, а что не трогаем до следующей итерации."
+      },
+      {
+        id: "interface",
+        short: "Интерфейс",
+        tag: "06-08",
+        title: "Путь становится экранами.",
+        line: "Карта интерфейсов, UI-прототип и proto-spec показывают маршруты, состояния и поведение элементов.",
+        word: "UX",
+        artifact: "06, 07, 08",
+        status: "Design",
+        facts: ["пользовательский путь виден", "состояния описаны до кода", "фронтенд не придумывает поведение сам"],
+        signals: [["Карта", "экраны, переходы, условия доступа", "06"], ["Макет", "как выглядит каждый экран", "07"], ["Поведение", "loading, error, empty, success", "08"]],
+        actions: [["Нарисовать маршрут", "Создаёт карту экранов и переходов без догадок.", "main"], ["Описать состояния", "Фиксирует, что происходит при ошибке, загрузке, пустом результате и успехе.", "blue"], ["Проверить touch", "Проверяет, что интерфейс можно использовать на мобильном экране.", ""]],
+        why: "UI-прототип без proto-spec часто красивый, но неполный. Здесь важна не картинка, а поведение интерфейса."
+      },
+      {
+        id: "tech",
+        short: "Техника",
+        tag: "05/09/API",
+        title: "Разработчик видит систему под капотом.",
+        line: "Техническая спецификация, модель данных и API-контракты превращают продукт в строимую систему.",
+        word: "STACK",
+        artifact: "05, 09, API",
+        status: "Spec",
+        facts: ["разработчик понимает архитектуру", "данные и роли описаны явно", "фронт и бэк не спорят о payload"],
+        signals: [["Сервис", "модули, интеграции, ошибки", "05"], ["Данные", "сущности, связи, статусы", "09"], ["API", "request, response, ошибки", "api"]],
+        actions: [["Собрать техспеку", "Описывает модули, интеграции, авторизацию, ошибки, безопасность и деплой.", "main"], ["Согласовать API", "Убирает спор между фронтом и бэком: у каждого endpoint есть контракт.", "blue"], ["Проверить данные", "Показывает, что храним, что архивируем и что считается чувствительным.", "green"]],
+        why: "Технический слой нужен не для красоты схемы, а чтобы разработчик мог строить без постоянных устных уточнений."
+      },
+      {
+        id: "tasks",
+        short: "Задачи",
+        tag: "10 tasks",
+        title: "Архитектура превращается в работу.",
+        line: "Задача для исполнителя содержит контекст, цель, объём, ссылки, критерии готовности и проверку.",
+        word: "TASK",
+        artifact: "10. Задачи",
+        status: "Ready",
+        facts: ["исполнитель понимает контекст", "объём не расползается", "результат можно проверить"],
+        signals: [["Контекст", "зачем делаем задачу", "why"], ["Объём", "что входит и что не входит", "scope"], ["Проверка", "как доказать готовность", "qa"]],
+        actions: [["Сформировать задачу", "Создаёт исполняемый блок работы без созвона на 40 минут.", "main"], ["Проверить Ready", "Не пускает задачу в разработку, если нет цели, макета, API или критериев приемки.", "gold"], ["Отметить риски", "Выносит неопределённость в список, а не прячет её в переписке.", ""]],
+        why: "Хорошая задача соединяет смысл, дизайн, технику и проверку. Тогда исполнитель делает продукт, а не угадывает ожидания."
+      },
+      {
+        id: "qa",
+        short: "QA",
+        tag: "11 + DoD",
+        title: "Готовность доказывается чеклистом.",
+        line: "QA и Definition of Done делают приемку проверяемой: сценарии, роли, формы, адаптивность, ошибки, безопасность.",
+        word: "QA",
+        artifact: "11. QA",
+        status: "Check",
+        facts: ["приёмка не зависит от настроения", "критические сценарии проходят", "ошибки видны до запуска"],
+        signals: [["Smoke", "главные сценарии работают", "smk"], ["Адаптив", "375, 768, 1440", "ui"], ["Доступ", "роли проверяются на сервере", "sec"]],
+        actions: [["Запустить smoke", "Проверяет, что пользователь проходит главный сценарий от входа до результата.", "main"], ["Пройти DoD", "Сверяет функциональность, состояния, адаптивность, роли, документацию и приемку.", "blue"], ["Решить запуск", "Фиксирует решение: запускать, доработать или отложить.", "green"]],
+        why: "QA закрывает разрыв между 'кажется готово' и 'это можно отдавать людям'."
+      },
+      {
+        id: "launch",
+        short: "Запуск",
+        tag: "12/deploy",
+        title: "Релиз выходит с поддержкой.",
+        line: "Запуск включает changelog, support runbook, environments, мониторинг, rollback и резервные копии.",
+        word: "LIVE",
+        artifact: "12. Support",
+        status: "Live",
+        facts: ["пользователи получают продукт", "команда знает где смотреть логи", "есть план отката и поддержки"],
+        signals: [["Changelog", "что изменилось в версии", "log"], ["Runbook", "как поддерживать продукт", "ops"], ["Rollback", "как безопасно откатить", "back"]],
+        actions: [["Зафиксировать релиз", "Создаёт changelog и статус версии, чтобы команда знала, что вышло.", "main"], ["Проверить окружения", "Разделяет local, staging и production, чтобы не тестировать на живом продукте.", "gold"], ["Описать поддержку", "Показывает, кто отвечает, где логи и что делать при инциденте.", ""]],
+        why: "Запуск без поддержки быстро превращает продукт в разовый подвиг. Здесь релиз сразу получает операционную память."
+      },
+      {
+        id: "loop",
+        short: "Память",
+        tag: "iteration",
+        title: "Система становится умнее.",
+        line: "Decision log, риски, метрики и changelog превращают каждый релиз в материал для следующей итерации.",
+        word: "LOOP",
+        artifact: "Decision log",
+        status: "Loop",
+        facts: ["решения не теряются", "метрики показывают следующий шаг", "новая итерация стартует не с нуля"],
+        signals: [["Решение", "что выбрали и почему", "dec"], ["Риск", "вероятность, влияние, владелец", "risk"], ["Метрика", "что улучшать дальше", "num"]],
+        actions: [["Записать решение", "Фиксирует причину выбора, альтернативы и последствия.", "main"], ["Обновить риски", "Делает неопределённость видимой и назначает владельца.", "gold"], ["Начать новую итерацию", "Возвращает систему к PRD с данными, а не с ощущениями.", "blue"]],
+        why: "Память системы экономит время: команда не пересобирает контекст заново и не повторяет старые споры."
+      }
+    ];
+
+    const hashSlide = Number((location.hash.match(/slide-(\d+)/) || [])[1]);
+    let active = Number.isFinite(hashSlide) && hashSlide > 0 ? Math.min(hashSlide - 1, steps.length - 1) : 0;
+    let selectedAction = 0;
+    let timer = null;
+    let presenting = false;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const $ = id => document.getElementById(id);
+    const safe = value => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+
+    function actionClass(kind) {
+      return kind === "main" ? "main" : kind === "blue" ? "blue" : kind === "green" ? "green" : kind === "gold" ? "gold" : "";
+    }
+
+    function syncHash() {
+      history.replaceState(null, "", `#slide-${active + 1}`);
+    }
+
+    function syncPlayButtons() {
+      $("playTop").textContent = timer ? "Пауза" : "Провести цикл";
+      $("presenterPlay").textContent = timer ? "Пауза" : "Авто";
+    }
+
+    function withTransition(callback) {
+      if (document.startViewTransition && !prefersReducedMotion.matches) {
+        document.startViewTransition(callback);
+      } else {
+        callback();
+      }
+    }
+
+    function setStep(index, updateUrl = true) {
+      active = (index + steps.length) % steps.length;
+      selectedAction = 0;
+      if (updateUrl) syncHash();
+      withTransition(render);
+    }
+
+    function selectAction(index, animate = true) {
+      selectedAction = index;
+      const step = steps[active];
+      const action = step.actions[index] || step.actions[0];
+      $("inspectTitle").textContent = action[0];
+      $("inspectText").textContent = action[1];
+      $("why").textContent = step.why;
+      $("presenterInspectTitle").textContent = action[0];
+      $("presenterInspectText").textContent = `${action[1]} ${step.why}`;
+      if (animate) {
+        $("inspectTitle").animate(
+          [{ opacity: .45, transform: "translateY(4px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 180, easing: "ease-out" }
+        );
+        $("presenterInspectTitle").animate(
+          [{ opacity: .45, transform: "translateY(4px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 180, easing: "ease-out" }
+        );
+      }
+    }
+
+    function renderRail() {
+      $("steps").innerHTML = steps.map((step, index) => `
+        <button class="step-btn ${index === active ? "active" : ""}" data-step="${index}">
+          <i>${String(index + 1).padStart(2, "0")}</i>
+          <span><b>${safe(step.short)}</b><span>${safe(step.tag)}</span></span>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-step]").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.step)));
+      });
+    }
+
+    function renderVisual(step) {
+      $("visual").innerHTML = `
+        <div class="big-word">${safe(step.word)}</div>
+        <div class="artifact-chip"><span>artifact</span><b>${safe(step.artifact)}</b></div>
+        <div class="route-line"></div>
+        ${steps.map((item, index) => `
+          <button class="route-node ${index < active ? "done" : ""} ${index === active ? "active" : ""}" style="left:${7 + index * 10.75}%" data-node="${index}" aria-label="${safe(item.short)}">${index + 1}</button>
+        `).join("")}
+      `;
+      document.querySelectorAll("[data-node]").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.node)));
+      });
+    }
+
+    function renderSurface(step) {
+      $("surfaceStatus").textContent = step.status;
+      $("surface").innerHTML = `
+        <h3 class="surface-title">${safe(step.artifact)}</h3>
+        <p class="surface-copy">${safe(step.line)}</p>
+        ${step.signals.map(row => `
+          <div class="signal">
+            <code>${safe(row[2])}</code>
+            <div><b>${safe(row[0])}</b><span>${safe(row[1])}</span></div>
+            <i>${safe(step.short)}</i>
+          </div>
+        `).join("")}
+        <div class="surface-actions">
+          ${step.actions.map((action, index) => `
+            <button class="action-btn ${actionClass(action[2])}" data-surface-action="${index}">${safe(action[0])}</button>
+          `).join("")}
+        </div>
+      `;
+      document.querySelectorAll("[data-surface-action]").forEach(button => {
+        button.addEventListener("click", () => selectAction(Number(button.dataset.surfaceAction)));
+      });
+    }
+
+    function renderDots() {
+      $("dots").innerHTML = steps.map((step, index) => `
+        <button class="dot ${index === active ? "active" : ""}" data-dot="${index}" aria-label="${safe(step.short)}">${index + 1}</button>
+      `).join("");
+      document.querySelectorAll("[data-dot]").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.dot)));
+      });
+    }
+
+    function renderPresenter(step) {
+      $("presenterCount").textContent = `slide ${String(active + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
+      $("presenterEyebrow").textContent = `шаг ${String(active + 1).padStart(2, "0")} · ${step.tag}`;
+      $("presenterTitle").textContent = step.title;
+      $("presenterLine").textContent = step.line;
+      $("presenterWord").textContent = step.word;
+      $("presenterArtifact").textContent = step.artifact;
+      $("presenterSurfaceTitle").textContent = step.artifact;
+      $("presenterSurfaceLine").textContent = step.line;
+      $("presenterSignals").innerHTML = step.signals.map(row => `
+        <div class="presenter-signal">
+          <code>${safe(row[2])}</code>
+          <div><b>${safe(row[0])}</b><span>${safe(row[1])}</span></div>
+        </div>
+      `).join("");
+      $("presenterActions").innerHTML = step.actions.map((action, index) => `
+        <button class="action-btn ${actionClass(action[2])}" data-presenter-action="${index}">${safe(action[0])}</button>
+      `).join("");
+      document.querySelectorAll("[data-presenter-action]").forEach(button => {
+        button.addEventListener("click", () => selectAction(Number(button.dataset.presenterAction)));
+      });
+      $("presenterRail").innerHTML = steps.map((item, index) => `
+        <button class="${index === active ? "active" : ""}" data-presenter-step="${index}" aria-label="${safe(item.short)}">${index + 1}</button>
+      `).join("");
+      document.querySelectorAll("[data-presenter-step]").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.presenterStep)));
+      });
+    }
+
+    function updateProgress() {
+      const width = `${((active + 1) / steps.length) * 100}%`;
+      $("slideProgress").style.width = width;
+      $("presenterProgress").style.width = width;
+    }
+
+    function setBackgroundInert(isInert) {
+      [document.querySelector("main"), document.querySelector(".topbar")].forEach(element => {
+        if (!element) return;
+        if (isInert) {
+          element.setAttribute("inert", "");
+        } else {
+          element.removeAttribute("inert");
+        }
+      });
+    }
+
+    function renderDeepSections() {
+      $("cycleGrid").innerHTML = steps.map((step, index) => `
+        <article class="cycle-card">
+          <i>${String(index + 1).padStart(2, "0")} / ${safe(step.tag)}</i>
+          <h3>${safe(step.title)}</h3>
+          <p>${safe(step.line)}<br><br><b>Итог:</b> ${safe(step.facts[2])}.</p>
+        </article>
+      `).join("");
+
+      $("ledgerGrid").innerHTML = steps.flatMap((step, stepIndex) => step.actions.map(action => `
+        <article class="ledger-card">
+          <b>${safe(action[0])}</b>
+          <p>${safe(action[1])}</p>
+          <span>${String(stepIndex + 1).padStart(2, "0")} · ${safe(step.short)}</span>
+        </article>
+      `)).join("");
+    }
+
+    function render() {
+      const step = steps[active];
+      $("eyebrow").textContent = `шаг ${String(active + 1).padStart(2, "0")}`;
+      $("title").textContent = step.title;
+      $("line").textContent = step.line;
+      $("tag").textContent = step.tag;
+      renderRail();
+      renderVisual(step);
+      $("facts").innerHTML = step.facts.map((fact, index) => `
+        <div class="fact"><b>${["Человек", "Система", "Результат"][index]}</b><span>${safe(fact)}</span></div>
+      `).join("");
+      $("actions").innerHTML = step.actions.map((action, index) => `
+        <button class="action-btn ${actionClass(action[2])}" data-action="${index}">${safe(action[0])}</button>
+      `).join("");
+      document.querySelectorAll("[data-action]").forEach(button => {
+        button.addEventListener("click", () => selectAction(Number(button.dataset.action)));
+      });
+      renderSurface(step);
+      renderDots();
+      renderPresenter(step);
+      updateProgress();
+      selectAction(selectedAction, false);
+    }
+
+    function openPresenter() {
+      presenting = true;
+      document.body.classList.add("presenting");
+      setBackgroundInert(true);
+      $("presenter").setAttribute("aria-hidden", "false");
+      $("presenter").removeAttribute("inert");
+      $("closePresenter").focus();
+    }
+
+    function closePresenter() {
+      presenting = false;
+      document.body.classList.remove("presenting");
+      $("presenter").setAttribute("aria-hidden", "true");
+      $("presenter").setAttribute("inert", "");
+      setBackgroundInert(false);
+      $("presentTop").focus();
+    }
+
+    function togglePlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        syncPlayButtons();
+        return;
+      }
+      timer = setInterval(() => setStep(active + 1), 2200);
+      syncPlayButtons();
+    }
+
+    $("prevTop").addEventListener("click", () => setStep(active - 1));
+    $("nextTop").addEventListener("click", () => setStep(active + 1));
+    $("playTop").addEventListener("click", togglePlay);
+    $("presentTop").addEventListener("click", openPresenter);
+    $("closePresenter").addEventListener("click", closePresenter);
+    $("presenterPrev").addEventListener("click", () => setStep(active - 1));
+    $("presenterNext").addEventListener("click", () => setStep(active + 1));
+    $("presenterPlay").addEventListener("click", togglePlay);
+    window.addEventListener("keydown", event => {
+      if (event.key === "Escape" && presenting) closePresenter();
+      if (event.key.toLowerCase() === "f" && !presenting) openPresenter();
+      if (event.key === "ArrowRight") setStep(active + 1);
+      if (event.key === "ArrowLeft") setStep(active - 1);
+      if (event.key === " ") {
+        event.preventDefault();
+        togglePlay();
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      const next = Number((location.hash.match(/slide-(\d+)/) || [])[1]);
+      if (Number.isFinite(next) && next > 0 && next <= steps.length && next - 1 !== active) {
+        active = next - 1;
+        selectedAction = 0;
+        render();
+      }
+    });
+
+    renderDeepSections();
+    render();
+    syncHash();
+    syncPlayButtons();
+  </script>
+</body>
+</html>

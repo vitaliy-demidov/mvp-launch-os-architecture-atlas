@@ -1,0 +1,48 @@
+# MVP Launch OS — delivery
+
+## Что собрано
+
+- `index.html` — interactive Architecture Atlas по текущей архитектуре проекта.
+- `README.md` — точка входа в пакет.
+- `.nojekyll` — готовность к GitHub Pages без Jekyll-обработки.
+- `outputs/MVP_Launch_OS_simple_presentation.pptx` — старая простая PPTX-версия сохранена.
+
+## Как открыть
+
+Живая ссылка:
+
+```text
+https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/
+```
+
+Локально:
+
+```bash
+cd "/Users/vitalij/Documents/архитектура приложения эл"
+python3 -m http.server 8000
+```
+
+Потом открыть:
+
+```text
+http://127.0.0.1:8000/
+```
+
+Также можно открыть файл напрямую:
+
+```text
+/Users/vitalij/Documents/архитектура приложения эл/index.html
+```
+
+## Что проверить перед публикацией
+
+- Все 9 шагов кликаются.
+- `Провести цикл`, `‹`, `›`, стрелки клавиатуры и пробел работают.
+- `Режим показа`, `F`, `Esc` и URL hash `#slide-N` работают.
+- Кнопки внутри рабочей поверхности обновляют inspector.
+- На мобильной ширине нет горизонтального скролла и наложений текста.
+- Если нужен GitHub Pages, создать repo и загрузить `index.html`, `README.md`, `DELIVERY.md`, `.nojekyll`.
+
+## Следующее решение
+
+После публикации можно выбрать: оставить как отдельный GitHub Pages deck или собрать next-версию в более драматичном cockpit/visual-sense стиле.
