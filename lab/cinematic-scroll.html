@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP Launch OS — Cinematic Scroll</title>
+  <meta name="description" content="Кинематографичная scroll-презентация MVP Launch OS: один экран, одна мысль, один артефакт запуска.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--paper:#f5f2ea;--ink:#101419;--muted:#626b75;--line:rgba(16,20,25,.14);--blue:#245dff;--green:#18865b;--gold:#a66b12;--rose:#c4554d;--dark:#101419;--r:8px;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-snap-type:y mandatory}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.top{position:fixed;top:0;left:0;right:0;z-index:30;border-bottom:1px solid var(--line);background:rgba(245,242,234,.84);backdrop-filter:blur(18px)}.top-inner{width:min(1320px,calc(100vw - 28px));min-height:64px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;min-width:0}.mark{width:40px;height:40px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:950}.brand span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{min-height:42px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);padding:0 14px;font-weight:850}.btn.primary{background:var(--dark);color:#fff;border-color:var(--dark)}.progress{position:fixed;left:0;right:0;top:64px;height:3px;background:rgba(16,20,25,.08);z-index:35}.progress span{display:block;width:11.11%;height:100%;background:linear-gradient(90deg,var(--blue),var(--green),var(--gold),var(--rose));transition:width .22s ease}.rail{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:8px}.dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(16,20,25,.25);background:#fff}.dot.active{background:var(--dark);transform:scale(1.35)}.frame{min-height:100vh;scroll-snap-align:start;display:grid;align-items:center;padding:94px max(72px,calc((100vw - 1320px)/2 + 40px)) 48px}.frame-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.82fr);gap:24px;align-items:center}.copy{min-width:0}.eyebrow{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}h1,h2{letter-spacing:0;margin:0}h1{font-size:clamp(64px,10vw,154px);line-height:.82}.copy h2{font-size:clamp(46px,6.3vw,104px);line-height:.86;margin:18px 0 16px}.copy p{max-width:780px;color:var(--muted);font-size:22px;line-height:1.38;margin:0}.visual{min-height:610px;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:0 28px 80px rgba(26,22,15,.10);padding:20px;display:grid;grid-template-rows:auto 1fr auto;gap:14px;overflow:hidden}.visual.dark{background:var(--dark);color:#fff;border-color:rgba(255,255,255,.12)}.visual.dark .eyebrow,.visual.dark p,.visual.dark .phone span{color:rgba(255,255,255,.64)}.word{font-size:clamp(72px,10vw,148px);line-height:.78;font-weight:950;letter-spacing:0}.route{position:relative;min-height:210px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}.visual.dark .route{border-color:rgba(255,255,255,.14)}.route:before{content:"";position:absolute;left:5%;right:5%;top:50%;height:2px;background:linear-gradient(90deg,var(--blue),var(--green),var(--gold),var(--rose));opacity:.55}.route-node{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font:11px var(--mono);font-weight:900}.visual.dark .route-node{background:#19212a;border-color:rgba(255,255,255,.16)}.route-node.active{background:var(--dark);color:#fff;border-color:var(--dark);transform:scale(1.22)}.visual.dark .route-node.active{background:#fff;color:var(--dark);border-color:#fff}.phone{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;background:rgba(16,20,25,.03)}.visual.dark .phone{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05)}.phone-row{display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center}.phone b{font-size:13px}.phone span{color:var(--muted);font-size:13px}.phone i{font-style:normal;font:10px var(--mono);color:var(--green);text-transform:uppercase}.fact{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fact div{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:rgba(16,20,25,.03)}.visual.dark .fact div{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05)}.fact small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.fact b{display:block;margin-top:5px}@media(max-width:980px){.frame{padding-left:18px;padding-right:18px}.frame-inner{grid-template-columns:1fr}.visual{min-height:560px}.rail{display:none}}@media(max-width:680px){html{scroll-snap-type:none}.top-inner{align-items:flex-start;flex-direction:column;padding:10px 0}.nav{width:100%}.btn{flex:1}.progress{top:124px}.frame{padding:150px 9px 34px}.copy h2{font-size:43px}.copy p{font-size:17px}.visual{min-height:470px;padding:14px}.route-node{width:29px;height:29px;font-size:9px}.phone-row{grid-template-columns:58px 1fr}.phone i{display:none}.fact{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./"><span class="mark">OS</span><div><b>MVP Launch OS</b><span>cinematic scroll</span></div></a>
+      <nav class="nav" aria-label="Форматы">
+        <a class="btn" href="../">Atlas</a>
+        <a class="btn" href="./orbit-3d.html">3D</a>
+        <a class="btn" href="./cockpit.html">Cockpit</a>
+        <button class="btn primary" id="next">Дальше</button>
+      </nav>
+    </div>
+  </header>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <div class="rail" id="rail" aria-label="Шаги"></div>
+  <main id="story"></main>
+  <script src="./launch-os-data.js"></script>
+  <script>
+    const steps = window.LAUNCH_OS_STEPS || [];
+    const story = document.getElementById("story");
+    const rail = document.getElementById("rail");
+    const progress = document.getElementById("progress");
+    let active = 0;
+    const safe = (text) => String(text ?? "").replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+    function route(index){
+      return steps.map((s,i)=>`<span class="route-node ${i===index?"active":""}">${String(i+1).padStart(2,"0")}</span>`).join("");
+    }
+    story.innerHTML = steps.map((step,index)=>`
+      <section class="frame" id="story-${index+1}" data-step="${index}">
+        <div class="frame-inner">
+          <div class="copy">
+            <div class="eyebrow">${safe(step.tag)} / ${safe(step.artifact)}</div>
+            ${index===0?`<h1>Launch OS</h1>`:""}
+            <h2>${safe(step.title)}</h2>
+            <p>${safe(step.line)}</p>
+          </div>
+          <aside class="visual ${index%3===1?"dark":""}">
+            <div><div class="eyebrow">${String(index+1).padStart(2,"0")} / ${safe(step.short)}</div><div class="word">${safe(step.word)}</div></div>
+            <div class="route">${route(index)}</div>
+            <div class="phone">
+              ${step.signals.map(([name,value,code])=>`<div class="phone-row"><b>${safe(name)}</b><span>${safe(value)}</span><i>${safe(code)}</i></div>`).join("")}
+              <div class="fact">
+                <div><small>result</small><b>${safe(step.result)}</b></div>
+                <div><small>next action</small><b>${safe(step.actions[0]?.[0] || "Следующий шаг")}</b></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    `).join("");
+    rail.innerHTML = steps.map((_,i)=>`<button class="dot" data-step="${i}" aria-label="Шаг ${i+1}"></button>`).join("");
+    function setActive(index, scroll){
+      active = Math.max(0, Math.min(steps.length - 1, index));
+      progress.style.width = (((active + 1) / steps.length) * 100) + "%";
+      rail.querySelectorAll(".dot").forEach((dot,i)=>dot.classList.toggle("active",i===active));
+      if(scroll) document.getElementById("story-" + (active + 1)).scrollIntoView({behavior:"smooth"});
+      history.replaceState(null,"","#story-" + (active + 1));
+    }
+    rail.addEventListener("click",(e)=>{const dot=e.target.closest("[data-step]"); if(dot) setActive(Number(dot.dataset.step), true);});
+    document.getElementById("next").addEventListener("click",()=>setActive((active + 1) % steps.length, true));
+    window.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight"||e.key==="PageDown")setActive(active+1,true); if(e.key==="ArrowLeft"||e.key==="PageUp")setActive(active-1,true);});
+    const observer = new IntersectionObserver((entries)=>{
+      const visible = entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(visible) setActive(Number(visible.target.dataset.step), false);
+    },{threshold:[.48,.6,.72]});
+    document.querySelectorAll(".frame").forEach(section=>observer.observe(section));
+    setActive(Math.max(0, Number((location.hash.match(/story-(\d+)/)||[])[1] || 1) - 1), false);
+  </script>
+</body>
+</html>

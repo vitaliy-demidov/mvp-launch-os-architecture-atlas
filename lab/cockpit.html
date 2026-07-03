@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP Launch OS — Command Cockpit</title>
+  <meta name="description" content="Командный cockpit для MVP Launch OS: маршрут, статусы, сигналы, действия и инспектор бизнес-логики.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--bg:#090d12;--panel:#101720;--panel2:#151e28;--ink:#f7f3ea;--muted:rgba(247,243,234,.62);--line:rgba(247,243,234,.13);--blue:#6d91ff;--green:#73d39d;--gold:#efb45f;--rose:#ee746e;--r:8px;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.app{height:100%;display:grid;grid-template-rows:auto 1fr}.top{border-bottom:1px solid var(--line);background:rgba(9,13,18,.86);backdrop-filter:blur(18px)}.top-inner{min-height:64px;width:min(1500px,calc(100vw - 28px));margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:950}.brand span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{min-height:42px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font-weight:850}.btn.primary{background:var(--green);border-color:var(--green);color:#07100d}.btn.icon{width:42px;padding:0;font-size:22px;line-height:1}.grid{width:min(1500px,calc(100vw - 28px));height:100%;min-height:0;margin:0 auto;padding:14px 0;display:grid;grid-template-columns:250px minmax(0,1fr) 390px;gap:14px}.panel{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),#0c1117);min-height:0;overflow:hidden}.rail{padding:12px;display:grid;gap:8px;align-content:start;overflow:auto}.step{min-height:64px;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.04);color:var(--ink);padding:10px;text-align:left}.step b{display:block;font-size:13px}.step span{display:block;margin-top:4px;color:var(--muted);font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase}.step.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.step.active span{color:rgba(9,13,18,.58)}.mission{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.mission-top{display:grid;grid-template-columns:1fr auto;gap:12px;padding:18px;border-bottom:1px solid var(--line)}.eyebrow{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}h1,h2{letter-spacing:0;margin:0}.mission h1{font-size:clamp(46px,6vw,92px);line-height:.86;margin-top:10px}.status{display:grid;grid-template-columns:repeat(2,150px);gap:8px}.stat{border:1px solid var(--line);border-radius:var(--r);padding:10px;background:rgba(255,255,255,.04)}.stat small{display:block;color:var(--muted);font:10px var(--mono);text-transform:uppercase}.stat b{display:block;margin-top:5px}.map{position:relative;min-height:0;padding:18px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;overflow:auto}.map:before{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:linear-gradient(90deg,var(--blue),var(--green),var(--gold),var(--rose));opacity:.45}.tile{position:relative;z-index:1;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.045);padding:14px;min-height:148px;display:flex;flex-direction:column;justify-content:space-between}.tile.active{background:rgba(115,211,157,.13);border-color:rgba(115,211,157,.64)}.tile i{font-style:normal;color:var(--muted);font:10px var(--mono);text-transform:uppercase}.tile b{font-size:22px;line-height:1}.tile span{color:var(--muted);font-size:13px;line-height:1.35}.ledger{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px}.action{min-height:50px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font-weight:850;text-align:left}.action.active{background:var(--green);border-color:var(--green);color:#07100d}.side{display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:14px}.side h2{font-size:36px;line-height:.94;margin:8px 0 10px}.side p{margin:0;color:var(--muted);line-height:1.45}.phone{border:1px solid var(--line);border-radius:26px;background:#06090d;padding:12px;display:grid;gap:8px;align-content:start;overflow:auto}.phone-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}.phone-head b{font-size:13px}.signal{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.045);padding:10px}.signal b{font-size:13px}.signal span{color:var(--muted);font-size:12px}.signal i{font-style:normal;color:var(--gold);font:10px var(--mono);text-transform:uppercase}.explain{border:1px solid rgba(115,211,157,.34);border-radius:var(--r);background:rgba(115,211,157,.08);padding:12px;color:rgba(247,243,234,.82);line-height:1.45}.footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{border:1px solid var(--line);border-radius:var(--r);padding:10px;background:rgba(255,255,255,.04)}.mini small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.mini b{display:block;margin-top:5px;font-size:13px}@media(max-width:1180px){body{overflow:auto}.grid{height:auto;grid-template-columns:1fr}.rail{grid-template-columns:repeat(3,1fr)}.mission{min-height:800px}.side{min-height:640px}}@media(max-width:680px){.top-inner{width:calc(100vw - 18px);align-items:flex-start;flex-direction:column;padding:10px 0}.nav{width:100%}.btn:not(.icon){flex:1}.grid{width:calc(100vw - 18px);gap:9px}.rail{grid-template-columns:1fr 1fr}.mission-top{grid-template-columns:1fr}.status{grid-template-columns:1fr 1fr}.mission h1{font-size:44px}.map{grid-template-columns:1fr}.map:before{display:none}.ledger{grid-template-columns:1fr}.side h2{font-size:30px}.signal{grid-template-columns:52px 1fr}.signal i{display:none}.footer{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="./"><span class="mark">OS</span><div><b>MVP Launch OS</b><span>command cockpit</span></div></a>
+        <nav class="nav" aria-label="Форматы">
+          <a class="btn" href="../">Atlas</a>
+          <a class="btn" href="./orbit-3d.html">3D</a>
+          <a class="btn" href="./cinematic-scroll.html">Scroll</a>
+          <button class="btn icon" id="prev" aria-label="Назад">‹</button>
+          <button class="btn primary" id="auto">Run</button>
+          <button class="btn icon" id="next" aria-label="Вперёд">›</button>
+        </nav>
+      </div>
+    </header>
+    <main class="grid">
+      <aside class="panel rail" id="rail" aria-label="Шаги"></aside>
+      <section class="panel mission">
+        <div class="mission-top">
+          <div><div class="eyebrow" id="missionTag">00 / Смысл</div><h1 id="missionTitle">Launch architecture as operating system.</h1></div>
+          <div class="status">
+            <div class="stat"><small>artifact</small><b id="artifact">00. Логика работы</b></div>
+            <div class="stat"><small>result</small><b id="result">команда видит один и тот же продукт</b></div>
+          </div>
+        </div>
+        <div class="map" id="map"></div>
+        <div class="ledger" id="actions"></div>
+      </section>
+      <aside class="panel side">
+        <div><div class="eyebrow" id="sideCount">01 / 09</div><h2 id="sideTitle">Сначала объясняем реальность.</h2><p id="sideLine"></p></div>
+        <div class="phone"><div class="phone-head"><b>Mini App Surface</b><span class="eyebrow" id="word">СМЫСЛ</span></div><div id="signals"></div></div>
+        <div>
+          <div class="explain" id="explain"></div>
+          <div class="footer"><div class="mini"><small>mode</small><b>Decide / Learn</b></div><div class="mini"><small>inspect</small><b id="inspect">action logic</b></div></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script src="./launch-os-data.js"></script>
+  <script>
+    const steps = window.LAUNCH_OS_STEPS || [];
+    const $ = (id) => document.getElementById(id);
+    const safe = (text) => String(text ?? "").replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+    let active = 0;
+    let action = 0;
+    let timer = null;
+    function renderStatic(){
+      $("rail").innerHTML = steps.map((s,i)=>`<button class="step" data-step="${i}"><b>${safe(s.short)}</b><span>${safe(s.tag)} / ${safe(s.artifact)}</span></button>`).join("");
+      $("map").innerHTML = steps.map((s,i)=>`<button class="tile" data-step="${i}"><i>${safe(s.tag)}</i><b>${safe(s.word)}</b><span>${safe(s.line)}</span></button>`).join("");
+    }
+    function render(){
+      const step = steps[active];
+      if(!step) return;
+      $("missionTag").textContent = step.tag + " / " + step.short;
+      $("missionTitle").textContent = step.title;
+      $("artifact").textContent = step.artifact;
+      $("result").textContent = step.result;
+      $("sideCount").textContent = String(active + 1).padStart(2,"0") + " / " + String(steps.length).padStart(2,"0");
+      $("sideTitle").textContent = step.title;
+      $("sideLine").textContent = step.line;
+      $("word").textContent = step.word;
+      $("signals").innerHTML = step.signals.map(([name,value,code])=>`<div class="signal"><b>${safe(name)}</b><span>${safe(value)}</span><i>${safe(code)}</i></div>`).join("");
+      $("actions").innerHTML = step.actions.map((a,i)=>`<button class="action ${i===action?"active":""}" data-action="${i}">${safe(a[0])}</button>`).join("");
+      $("explain").textContent = step.actions[action]?.[1] || step.line;
+      $("inspect").textContent = step.actions[action]?.[0] || "action logic";
+      document.querySelectorAll("[data-step]").forEach(el=>el.classList.toggle("active",Number(el.dataset.step)===active));
+      history.replaceState(null,"","#cockpit-" + (active + 1));
+    }
+    function setStep(index){active=(index+steps.length)%steps.length;action=0;render();}
+    function toggleAuto(){if(timer){clearInterval(timer);timer=null;$("auto").textContent="Run";return;}$("auto").textContent="Pause";timer=setInterval(()=>setStep(active+1),3200);}
+    document.addEventListener("click",(e)=>{const step=e.target.closest("[data-step]"); const act=e.target.closest("[data-action]"); if(step)setStep(Number(step.dataset.step)); if(act){action=Number(act.dataset.action);render();}});
+    $("prev").addEventListener("click",()=>setStep(active-1));
+    $("next").addEventListener("click",()=>setStep(active+1));
+    $("auto").addEventListener("click",toggleAuto);
+    window.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight")setStep(active+1); if(e.key==="ArrowLeft")setStep(active-1); if(e.key===" ") {e.preventDefault(); toggleAuto();}});
+    renderStatic();
+    active = Math.max(0, Math.min(steps.length - 1, Number((location.hash.match(/cockpit-(\d+)/)||[])[1] || 1) - 1));
+    render();
+  </script>
+</body>
+</html>

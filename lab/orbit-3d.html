@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP Launch OS — 3D Orbit Room</title>
+  <meta name="description" content="3D WebGL-презентация архитектуры MVP Launch OS: кликабельная орбита этапов, инспектор и рабочая поверхность.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root{--bg:#080c10;--panel:#10161d;--panel2:#151d26;--ink:#f6f3ea;--muted:rgba(246,243,234,.66);--line:rgba(246,243,234,.14);--blue:#6d91ff;--green:#74d7a7;--gold:#f0b35a;--red:#ee746e;--r:8px;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.wrap{width:min(1500px,calc(100vw - 28px));margin:0 auto}.top{position:fixed;left:0;right:0;top:0;z-index:20;border-bottom:1px solid var(--line);background:rgba(8,12,16,.72);backdrop-filter:blur(18px)}.top-inner{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;min-width:0}.mark{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:950}.brand b{display:block;font-size:14px}.brand span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.btn{min-height:42px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font-weight:850}.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn.icon{width:42px;padding:0;font-size:22px;line-height:1}.shell{height:100%;padding-top:78px;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:14px}.scene-panel,.inspector{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel),#0b1016);min-height:0;position:relative;overflow:hidden}.scene-panel{display:grid;grid-template-rows:1fr auto}#orbitCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}.hud{position:relative;z-index:4;align-self:start;padding:24px;max-width:760px;pointer-events:none}.eyebrow{font:11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(48px,7vw,112px);line-height:.88;letter-spacing:0;margin:14px 0 12px}.hud p{margin:0;color:var(--muted);font-size:19px;line-height:1.42}.labels{position:absolute;inset:0;z-index:5;pointer-events:none}.node-label{position:absolute;transform:translate(-50%,-50%);border:1px solid var(--line);border-radius:999px;background:rgba(8,12,16,.72);backdrop-filter:blur(10px);padding:7px 10px;font-size:12px;font-weight:850;white-space:nowrap;color:rgba(246,243,234,.82)}.node-label.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.orbit-rail{position:relative;z-index:8;display:grid;grid-template-columns:repeat(9,1fr);gap:7px;padding:12px;border-top:1px solid var(--line);background:rgba(8,12,16,.78);backdrop-filter:blur(16px)}.node-btn{min-height:56px;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.05);color:var(--ink);padding:8px;text-align:left}.node-btn b{display:block;font-size:13px}.node-btn span{display:block;margin-top:3px;color:var(--muted);font:10px var(--mono);text-transform:uppercase}.node-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.node-btn.active span{color:rgba(8,12,16,.62)}.inspector{padding:18px;display:grid;grid-template-rows:auto auto 1fr auto;gap:14px}.step-count{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 10px;color:var(--muted);font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase}.inspector h2{font-size:38px;line-height:.96;letter-spacing:0;margin:8px 0 10px}.inspector p{color:var(--muted);line-height:1.45;margin:0}.artifact{display:grid;grid-template-columns:1fr;gap:8px}.metric{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:rgba(255,255,255,.04)}.metric small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}.metric b{display:block;margin-top:5px}.signals{display:grid;gap:8px;align-content:start}.signal{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:10px;background:rgba(255,255,255,.04)}.signal i{font-style:normal;color:var(--green);font:10px var(--mono);text-transform:uppercase}.signal b{font-size:13px}.signal span{color:var(--muted);font-size:12px}.actions{display:grid;gap:8px}.action{min-height:46px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);padding:0 14px;font-weight:850;text-align:left}.action.active{background:var(--green);border-color:var(--green);color:#07100d}.explain{border:1px solid rgba(116,215,167,.35);border-radius:var(--r);background:rgba(116,215,167,.08);padding:12px;color:rgba(246,243,234,.8);line-height:1.4}.fallback{position:absolute;inset:0;z-index:9;display:none;padding:116px 22px 92px;background:#0b1016;overflow:auto}.fallback.show{display:block}.fallback-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fallback-card{border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.05);padding:14px;text-align:left;color:var(--ink)}.fallback-card b{display:block;margin-bottom:8px}.fallback-card span{color:var(--muted);font-size:13px;line-height:1.35}.fallback-note{margin-bottom:14px;color:var(--muted);line-height:1.45}@media(max-width:1100px){body{overflow:auto}.shell{height:auto;min-height:100%;grid-template-columns:1fr}.scene-panel{min-height:680px}.inspector{min-height:620px}.orbit-rail{grid-template-columns:repeat(3,1fr)}}@media(max-width:680px){.wrap{width:calc(100vw - 18px)}.top-inner{align-items:flex-start;flex-direction:column;padding:10px 0}.nav{width:100%}.btn:not(.icon){flex:1}.shell{padding-top:146px;gap:9px}.scene-panel{min-height:560px}.hud{padding:16px}.hud p{font-size:16px}h1{font-size:48px}.orbit-rail{grid-template-columns:repeat(2,1fr)}.node-btn{min-height:50px}.inspector{padding:14px}.inspector h2{font-size:31px}.fallback{padding-top:170px}.fallback-grid{grid-template-columns:1fr}}
+    @media(max-width:680px){
+      .scene-panel{min-height:650px}
+      .orbit-rail{display:flex;grid-template-columns:none;overflow-x:auto;max-width:100%;scroll-snap-type:x proximity}
+      .node-btn{min-height:54px;min-width:132px;flex:0 0 132px;scroll-snap-align:start}
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./"><span class="mark">OS</span><div><b>MVP Launch OS</b><span>3d orbit room</span></div></a>
+      <nav class="nav" aria-label="Форматы">
+        <a class="btn" href="../">Atlas</a>
+        <a class="btn" href="./cinematic-scroll.html">Scroll</a>
+        <a class="btn" href="./cockpit.html">Cockpit</a>
+        <button class="btn icon" id="prev" aria-label="Назад">‹</button>
+        <button class="btn primary" id="auto">Пуск</button>
+        <button class="btn icon" id="next" aria-label="Вперёд">›</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap shell">
+    <section class="scene-panel" id="scenePanel">
+      <canvas id="orbitCanvas" aria-label="3D orbit visualization"></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="hud">
+        <div class="eyebrow">webgl scenario / architecture as living objects</div>
+        <h1 id="word">MVP</h1>
+        <p id="heroLine">Архитектура показана как система объектов вокруг ядра запуска.</p>
+      </div>
+      <div class="fallback" id="fallback">
+        <p class="fallback-note">WebGL не загрузился, поэтому включён резервный интерактивный режим с теми же шагами.</p>
+        <div class="fallback-grid" id="fallbackGrid"></div>
+      </div>
+      <div class="orbit-rail" id="rail" aria-label="Шаги"></div>
+    </section>
+    <aside class="inspector" aria-label="Инспектор шага">
+      <div class="step-count"><div class="pill" id="count">01 / 09</div><div class="pill" id="tag">00</div></div>
+      <div>
+        <div class="eyebrow" id="short">Смысл</div>
+        <h2 id="title">Сначала объясняем реальность.</h2>
+        <p id="line">Кто пользователь, какая боль, с чего начинается сценарий.</p>
+      </div>
+      <div class="artifact">
+        <div class="metric"><small>artifact</small><b id="artifact">00. Логика работы</b></div>
+        <div class="metric"><small>business result</small><b id="result">команда видит один и тот же продукт</b></div>
+      </div>
+      <div class="signals" id="signals"></div>
+      <div>
+        <div class="actions" id="actions"></div>
+        <div class="explain" id="explain"></div>
+      </div>
+    </aside>
+  </main>
+  <script src="./launch-os-data.js"></script>
+  <script type="module">
+    const steps = window.LAUNCH_OS_STEPS || [];
+    const $ = (id) => document.getElementById(id);
+    let active = 0;
+    let activeAction = 0;
+    let timer = null;
+    let nodeMeshes = [];
+    let nodeLabels = [];
+    let animateNode = () => {};
+
+    function safe(text){return String(text ?? "").replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));}
+    function actionText(step){return step.actions?.[activeAction]?.[1] || step.line;}
+    function render(){
+      const step = steps[active];
+      if(!step) return;
+      $("word").textContent = step.word;
+      $("heroLine").textContent = step.line;
+      $("count").textContent = String(active + 1).padStart(2,"0") + " / " + String(steps.length).padStart(2,"0");
+      $("tag").textContent = step.tag;
+      $("short").textContent = step.short;
+      $("title").textContent = step.title;
+      $("line").textContent = step.line;
+      $("artifact").textContent = step.artifact;
+      $("result").textContent = step.result;
+      $("signals").innerHTML = step.signals.map(([name,value,code]) => `<div class="signal"><i>${safe(code)}</i><b>${safe(name)}</b><span>${safe(value)}</span></div>`).join("");
+      $("actions").innerHTML = step.actions.map((a,i) => `<button class="action ${i===activeAction?"active":""}" data-action="${i}">${safe(a[0])}</button>`).join("");
+      $("explain").textContent = actionText(step);
+      $("rail").querySelectorAll(".node-btn").forEach((b,i)=>b.classList.toggle("active",i===active));
+      nodeLabels.forEach((label,i)=>label.classList.toggle("active",i===active));
+      nodeMeshes.forEach((mesh,i)=>{ if(mesh.material){ mesh.material.emissiveIntensity = i === active ? .95 : .18; }});
+      location.hash = "node-" + (active + 1);
+    }
+    function setStep(index){
+      active = (index + steps.length) % steps.length;
+      activeAction = 0;
+      render();
+    }
+    function setAction(index){activeAction = index; render();}
+    function toggleAuto(){
+      if(timer){clearInterval(timer);timer=null;$("auto").textContent="Пуск";return;}
+      $("auto").textContent="Пауза";
+      timer=setInterval(()=>setStep(active+1),3600);
+    }
+    $("prev").addEventListener("click",()=>setStep(active-1));
+    $("next").addEventListener("click",()=>setStep(active+1));
+    $("auto").addEventListener("click",toggleAuto);
+    $("actions").addEventListener("click",(e)=>{const btn=e.target.closest("[data-action]"); if(btn) setAction(Number(btn.dataset.action));});
+    window.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight")setStep(active+1); if(e.key==="ArrowLeft")setStep(active-1); if(e.key===" ") {e.preventDefault(); toggleAuto();}});
+
+    $("rail").innerHTML = steps.map((step,i)=>`<button class="node-btn" data-step="${i}"><b>${safe(step.short)}</b><span>${safe(step.tag)}</span></button>`).join("");
+    $("rail").addEventListener("click",(e)=>{const btn=e.target.closest("[data-step]"); if(btn) setStep(Number(btn.dataset.step));});
+    $("fallbackGrid").innerHTML = steps.map((step,i)=>`<button class="fallback-card" data-step="${i}"><b>${safe(step.short)}</b><span>${safe(step.line)}</span></button>`).join("");
+    $("fallbackGrid").addEventListener("click",(e)=>{const btn=e.target.closest("[data-step]"); if(btn) setStep(Number(btn.dataset.step));});
+
+    async function init3d(){
+      try{
+        const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js");
+        const panel = $("scenePanel");
+        const canvas = $("orbitCanvas");
+        const labels = $("labels");
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(46, 1, .1, 100);
+        camera.position.set(0, 2.9, 8.2);
+        const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        scene.add(new THREE.AmbientLight(0xffffff, .42));
+        const key = new THREE.DirectionalLight(0xffffff, 1.7);
+        key.position.set(4, 6, 6);
+        scene.add(key);
+        const fill = new THREE.PointLight(0x74d7a7, 55, 18);
+        fill.position.set(-5, 0, 4);
+        scene.add(fill);
+        const group = new THREE.Group();
+        scene.add(group);
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.12, 2), new THREE.MeshStandardMaterial({color:0xf6f3ea, roughness:.36, metalness:.28, emissive:0x10243c, emissiveIntensity:.25}));
+        group.add(core);
+        const torusA = new THREE.Mesh(new THREE.TorusGeometry(3.7,.012,16,180), new THREE.MeshBasicMaterial({color:0x6d91ff, transparent:true, opacity:.55}));
+        const torusB = new THREE.Mesh(new THREE.TorusGeometry(2.55,.01,16,160), new THREE.MeshBasicMaterial({color:0xf0b35a, transparent:true, opacity:.38}));
+        torusB.rotation.x = Math.PI / 2.5;
+        group.add(torusA, torusB);
+        const colors = [0x6d91ff,0x74d7a7,0xf0b35a,0xee746e,0xf6f3ea,0x6d91ff,0x74d7a7,0xf0b35a,0xee746e];
+        const radius = 3.55;
+        steps.forEach((step,i)=>{
+          const angle = (i / steps.length) * Math.PI * 2;
+          const mesh = new THREE.Mesh(new THREE.SphereGeometry(i === 0 ? .18 : .145, 28, 18), new THREE.MeshStandardMaterial({color:colors[i%colors.length], roughness:.22, metalness:.42, emissive:colors[i%colors.length], emissiveIntensity:.18}));
+          mesh.position.set(Math.cos(angle)*radius, Math.sin(angle*2)*.55, Math.sin(angle)*radius);
+          mesh.userData.index = i;
+          group.add(mesh);
+          nodeMeshes.push(mesh);
+          const label = document.createElement("div");
+          label.className = "node-label";
+          label.textContent = step.short;
+          labels.appendChild(label);
+          nodeLabels.push(label);
+        });
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        canvas.addEventListener("pointerdown",(event)=>{
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer,camera);
+          const hit = raycaster.intersectObjects(nodeMeshes)[0];
+          if(hit) setStep(hit.object.userData.index);
+        });
+        function resize(){
+          const rect = panel.getBoundingClientRect();
+          const h = Math.max(420, rect.height);
+          renderer.setSize(rect.width, h, false);
+          camera.aspect = rect.width / h;
+          camera.updateProjectionMatrix();
+        }
+        window.addEventListener("resize", resize);
+        animateNode = function tick(){
+          group.rotation.y += .0035;
+          core.rotation.x += .004;
+          core.rotation.y += .006;
+          nodeMeshes.forEach((mesh,i)=>{
+            const s = i === active ? 1.62 + Math.sin(performance.now()/260)*.08 : 1;
+            mesh.scale.setScalar(s);
+            const vector = mesh.position.clone().applyMatrix4(group.matrixWorld).project(camera);
+            const x = (vector.x * .5 + .5) * renderer.domElement.clientWidth;
+            const y = (-vector.y * .5 + .5) * renderer.domElement.clientHeight;
+            nodeLabels[i].style.left = x + "px";
+            nodeLabels[i].style.top = y + "px";
+            nodeLabels[i].style.opacity = vector.z < 1 ? "1" : "0";
+          });
+          renderer.render(scene,camera);
+          requestAnimationFrame(tick);
+        };
+        resize();
+        animateNode();
+        render();
+      } catch {
+        $("fallback").classList.add("show");
+      }
+    }
+    const hashIndex = Number((location.hash.match(/node-(\d+)/)||[])[1]);
+    if(hashIndex) active = Math.max(0, Math.min(steps.length - 1, hashIndex - 1));
+    render();
+    init3d();
+  </script>
+</body>
+</html>

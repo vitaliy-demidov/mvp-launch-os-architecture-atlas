@@ -3,6 +3,7 @@
 Это рабочий пакет для описания продукта от идеи до запуска. Главный файл:
 
 - [index.html](index.html) — интерактивная executive-презентация архитектуры
+- [lab/index.html](lab/index.html) — лаборатория форматов: 3D, cinematic scroll, command cockpit
 - [MVP_Launch_OS_Architecture_RU.md](MVP_Launch_OS_Architecture_RU.md)
 - [outputs/MVP_Launch_OS_simple_presentation.pptx](outputs/MVP_Launch_OS_simple_presentation.pptx)
 - [DELIVERY.md](DELIVERY.md)
@@ -10,6 +11,16 @@
 Живая ссылка после публикации:
 
 - https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/
+- https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/lab/
+
+## Форматы показа
+
+Один и тот же проект теперь можно открыть в нескольких сценариях:
+
+- `Boardroom Atlas` — основная строгая ссылка для партнёра, инвестора или команды.
+- `3D Orbit Room` — WebGL-сцена с кликабельными узлами архитектуры.
+- `Cinematic Scroll` — кинематографичный scroll-story формат.
+- `Command Cockpit` — плотный demo cockpit для рабочего разбора и действий.
 
 ## Что это такое
 
