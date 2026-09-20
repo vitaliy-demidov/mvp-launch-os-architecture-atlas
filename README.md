@@ -3,6 +3,8 @@
 Это рабочий пакет для описания продукта от идеи до запуска. Главный файл:
 
 - [index.html](index.html) — интерактивная executive-презентация архитектуры
+- [sprut-most-launch-room.html](sprut-most-launch-room.html) — стратегия SPRUT/MOST Launch Room: 12-слайдовая интерактивная версия
+- [SPRUT_MOST_Launch_Room_Strategy_RU.md](SPRUT_MOST_Launch_Room_Strategy_RU.md) — краткое объяснение, слайды, аудиоскрипт, планы на 7/30 дней и делегирование
 - [lab/index.html](lab/index.html) — лаборатория форматов: 3D, cinematic scroll, command cockpit
 - [MVP_Launch_OS_Architecture_RU.md](MVP_Launch_OS_Architecture_RU.md)
 - [outputs/MVP_Launch_OS_simple_presentation.pptx](outputs/MVP_Launch_OS_simple_presentation.pptx)
@@ -11,6 +13,7 @@
 Живая ссылка после публикации:
 
 - https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/
+- https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/sprut-most-launch-room.html
 - https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/lab/
 
 ## Форматы показа

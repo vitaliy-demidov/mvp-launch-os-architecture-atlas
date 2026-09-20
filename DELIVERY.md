@@ -3,6 +3,8 @@
 ## Что собрано
 
 - `index.html` — interactive Architecture Atlas по текущей архитектуре проекта.
+- `sprut-most-launch-room.html` — 12-слайдовая интерактивная стратегия SPRUT/MOST Launch Room.
+- `SPRUT_MOST_Launch_Room_Strategy_RU.md` — короткая стратегическая версия: объяснение, слайды, аудиоскрипт, планы и делегирование.
 - `lab/index.html` — вход в лабораторию форматов.
 - `lab/orbit-3d.html` — 3D WebGL-орбита архитектуры.
 - `lab/cinematic-scroll.html` — scroll-driven презентация.
@@ -18,6 +20,7 @@
 
 ```text
 https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/
+https://vitaliy-demidov.github.io/mvp-launch-os-architecture-atlas/sprut-most-launch-room.html
 ```
 
 Лаборатория форматов:
