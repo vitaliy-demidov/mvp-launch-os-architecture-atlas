@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPRUT / MOST Launch Room — Strategy Deck</title>
+  <meta name="description" content="Интерактивная презентация стратегии запуска SPRUT / MOST: портфель проектов, первый круг, Настя, AI-агент и план на 30 дней.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311161d'/%3E%3Cpath d='M14 38c10-21 25-23 36-12M16 44c12-13 23-14 34-3' stroke='%23f5f7fb' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='19' cy='24' r='4' fill='%2320a77a'/%3E%3Ccircle cx='44' cy='20' r='4' fill='%23ffb13b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --ink: #11161d;
+      --muted: #56606d;
+      --soft: #8a93a1;
+      --line: rgba(17, 22, 29, .14);
+      --line-strong: rgba(17, 22, 29, .26);
+      --surface: #ffffff;
+      --dark: #11161d;
+      --blue: #235dff;
+      --green: #1b8c62;
+      --gold: #b86d13;
+      --red: #be4d45;
+      --sky: #e9efff;
+      --mint: #e5f5ee;
+      --amber: #fff1d8;
+      --rose: #fae7e3;
+      --shadow: 0 24px 70px rgba(33, 42, 55, .12);
+      --radius: 8px;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .wrap { width: min(1480px, calc(100vw - 28px)); margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(245, 247, 251, .88);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+    .nav-inner {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      text-decoration: none;
+    }
+    .mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--dark);
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: .02em;
+      flex: 0 0 auto;
+    }
+    .brand b { display: block; font-size: 15px; white-space: nowrap; }
+    .brand .brand-text {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .brand .brand-text span { display: block; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .btn {
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .78);
+      color: var(--ink);
+      padding: 0 14px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn.icon {
+      width: 44px;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .btn.primary {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #fff;
+    }
+    .btn:hover { transform: translateY(-1px); background: #fff; }
+    .btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+    .btn:focus-visible,
+    .step-btn:focus-visible,
+    .action-btn:focus-visible,
+    .dot:focus-visible {
+      outline: 3px solid rgba(35, 93, 255, .28);
+      outline-offset: 3px;
+    }
+
+    .progress {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 64px;
+      height: 3px;
+      z-index: 55;
+      background: rgba(17, 22, 29, .08);
+    }
+    .progress span {
+      display: block;
+      width: 8.33%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--green), var(--gold), var(--red));
+      transition: width .24s ease;
+    }
+
+    .deck {
+      padding: 24px 0 54px;
+      min-height: calc(100vh - 64px);
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr) 370px;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+    }
+    .rail,
+    .stage,
+    .inspector { padding: 14px; }
+    .eyebrow {
+      color: var(--muted);
+      font: 11px var(--mono);
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .count {
+      font: 11px var(--mono);
+      color: var(--soft);
+      white-space: nowrap;
+    }
+    .step-list {
+      display: grid;
+      gap: 5px;
+    }
+    .step-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      padding: 9px 10px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 9px;
+      align-items: start;
+    }
+    .step-btn i {
+      font-style: normal;
+      color: var(--soft);
+      font: 11px var(--mono);
+      margin-top: 2px;
+    }
+    .step-btn b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .step-btn span span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+    .step-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+    .step-btn.active i { color: #9be6c4; }
+    .step-btn.active span span { color: rgba(255, 255, 255, .64); }
+
+    .stage {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      min-width: 0;
+    }
+    .headline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 0 10px;
+      color: var(--muted);
+      font: 11px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    h1 {
+      margin: 7px 0 9px;
+      max-width: 960px;
+      font-size: clamp(38px, 4.8vw, 76px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+    .lead {
+      margin: 0;
+      max-width: 840px;
+      color: var(--muted);
+      font-size: clamp(17px, 1.7vw, 22px);
+      line-height: 1.38;
+    }
+    .slide-no {
+      color: var(--soft);
+      font: 12px var(--mono);
+      white-space: nowrap;
+      margin-top: 10px;
+    }
+
+    .visual {
+      position: relative;
+      min-height: 430px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.94), rgba(236, 242, 250, .96)),
+        var(--surface);
+      overflow: hidden;
+    }
+    .visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(17,22,29,.045) 1px, transparent 1px),
+        linear-gradient(rgba(17,22,29,.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(135deg, rgba(0,0,0,.75), transparent 72%);
+    }
+    .big-word {
+      position: absolute;
+      left: 24px;
+      top: 18px;
+      max-width: calc(100% - 48px);
+      font-size: clamp(50px, 8vw, 122px);
+      line-height: .86;
+      font-weight: 950;
+      letter-spacing: 0;
+      color: rgba(17, 22, 29, .92);
+      word-break: break-word;
+    }
+    .machine {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    .machine-node {
+      min-height: 82px;
+      border: 1px solid rgba(17, 22, 29, .15);
+      border-radius: 8px;
+      background: rgba(255,255,255,.72);
+      padding: 9px;
+      display: grid;
+      align-content: space-between;
+      transition: transform .22s ease, background .22s ease, color .22s ease, border-color .22s ease;
+    }
+    .machine-node strong {
+      font-size: 12px;
+      line-height: 1.1;
+    }
+    .machine-node small {
+      color: var(--soft);
+      font: 10px var(--mono);
+    }
+    .machine-node.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+      transform: translateY(-6px);
+    }
+    .machine-node.active small { color: #9be6c4; }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 13px;
+      min-height: 90px;
+    }
+    .fact b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .fact span {
+      display: block;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 14px;
+    }
+
+    .inspector {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      min-width: 0;
+    }
+    .work-surface {
+      border-radius: 8px;
+      background: var(--dark);
+      color: #fff;
+      padding: 12px;
+      min-height: 420px;
+      display: grid;
+    }
+    .screen {
+      border-radius: 8px;
+      background: #f7f9fc;
+      color: var(--ink);
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      overflow: hidden;
+    }
+    .screen h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .screen .mini {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .signal {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 11px;
+    }
+    .signal b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .signal span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .action-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+    .action-box h3 {
+      margin: 6px 0 8px;
+      font-size: 22px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    .action-box p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+    .action-btn {
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 12px;
+      text-align: left;
+      font-weight: 820;
+    }
+    .action-btn.main {
+      background: var(--dark);
+      border-color: var(--dark);
+      color: #fff;
+    }
+    .dots {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+    }
+    .dot {
+      min-height: 32px;
+      border: 0;
+      border-radius: 7px;
+      background: rgba(17, 22, 29, .08);
+      color: var(--muted);
+      font: 11px var(--mono);
+    }
+    .dot.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .source-link {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    .source-link a {
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    body.presenting .topbar,
+    body.presenting .progress { position: fixed; }
+    body.presenting .deck {
+      width: min(1600px, calc(100vw - 28px));
+      margin: 0 auto;
+      min-height: calc(100vh - 64px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .deck {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        order: 2;
+      }
+      .stage {
+        order: 1;
+      }
+      .inspector {
+        order: 3;
+      }
+      .step-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .work-surface {
+        min-height: 320px;
+      }
+      .screen {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .screen h2,
+      .screen .mini {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: calc(100vw - 18px); }
+      .nav-inner {
+        min-height: 72px;
+        align-items: flex-start;
+        padding: 10px 0;
+      }
+      .brand .brand-text { display: none; }
+      .nav-actions {
+        gap: 5px;
+      }
+      .btn {
+        min-height: 40px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      .btn.icon {
+        width: 40px;
+      }
+      .progress { top: 72px; }
+      .deck {
+        padding-top: 16px;
+        gap: 10px;
+      }
+      .rail,
+      .stage,
+      .inspector { padding: 10px; }
+      .headline {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      h1 {
+        font-size: clamp(34px, 12vw, 48px);
+      }
+      .lead {
+        font-size: 16px;
+      }
+      .visual {
+        min-height: 420px;
+      }
+      .big-word {
+        left: 14px;
+        top: 14px;
+        font-size: clamp(42px, 17vw, 72px);
+      }
+      .machine {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .machine-node {
+        min-height: 70px;
+        padding: 7px;
+      }
+      .facts,
+      .step-list,
+      .screen {
+        grid-template-columns: 1fr;
+      }
+      .source-link {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#slide-1" aria-label="SPRUT Launch Room">
+        <span class="mark">SP</span>
+        <span class="brand-text">
+          <b>SPRUT / MOST Launch Room</b>
+          <span>strategy deck</span>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="SPRUT_MOST_Launch_Room_Strategy_RU.md">Документ</a>
+        <button class="btn icon" id="prev" title="Назад" aria-label="Назад">‹</button>
+        <button class="btn icon primary" id="play" title="Авто" aria-label="Авто">▶</button>
+        <button class="btn icon" id="next" title="Вперёд" aria-label="Вперёд">›</button>
+        <button class="btn" id="present">Показ</button>
+      </div>
+    </div>
+  </header>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+  <main class="wrap deck">
+    <aside class="panel rail">
+      <div class="rail-head">
+        <div class="eyebrow">Маршрут</div>
+        <div class="count" id="count">01 / 12</div>
+      </div>
+      <div class="step-list" id="stepList"></div>
+    </aside>
+
+    <section class="panel stage" aria-live="polite">
+      <div class="headline">
+        <div>
+          <div class="tag" id="tag">01</div>
+          <h1 id="title">Не много идей, а машина запуска</h1>
+          <p class="lead" id="line">Сырой портфель нужно превратить в управляемый конвейер.</p>
+        </div>
+        <div class="slide-no" id="slideNo">SLIDE 01</div>
+      </div>
+
+      <div class="visual">
+        <div class="big-word" id="word">МАШИНА</div>
+        <div class="machine" id="machine"></div>
+      </div>
+
+      <div class="facts" id="facts"></div>
+    </section>
+
+    <aside class="panel inspector">
+      <div class="work-surface">
+        <div class="screen" id="screen"></div>
+      </div>
+
+      <div class="action-box">
+        <div class="eyebrow">Инспектор</div>
+        <h3 id="inspectTitle">Что делать</h3>
+        <p id="inspectText">Выбрать проекты, которые можно показать и двинуть в пилот.</p>
+        <div class="actions" id="actions"></div>
+      </div>
+
+      <div>
+        <div class="dots" id="dots"></div>
+        <div class="source-link">
+          <span>Короткая версия, слайды, аудиоскрипт и планы лежат в отдельном документе.</span>
+          <a href="SPRUT_MOST_Launch_Room_Strategy_RU.md">Открыть</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        tag: "01 / START",
+        short: "Машина",
+        title: "Не много идей, а машина запуска.",
+        line: "Сырой портфель нужно превратить в процесс: выбрать, упаковать, показать, собрать людей, довести до пилота.",
+        word: "МАШИНА",
+        facts: ["В голове 50-100 направлений, часть уже живая.", "Система делает из мысли карточку, пост, реакцию и следующий шаг.", "Первый результат — не идеальная экосистема, а 1 работающий пилот."],
+        signals: [["Вход", "Мысль, голосовое, кусок продукта, контакт или гипотеза."], ["Выход", "Карточка проекта, запрос к людям, кандидат, созвон, тест."], ["Критерий", "Есть следующий шаг, ответственный и дата действия."]],
+        actions: [["Сжать", "Оставить только то, что можно объяснить за минуту и двинуть за неделю.", "main"], ["Не распыляться", "Не пытаться запускать 30 направлений одновременно.", ""], ["Доказать", "Проверить машину на одном проекте, потом повторять.", ""]],
+        why: "Сейчас выигрывает не тот, у кого больше идей, а тот, кто быстрее превращает идею в контакт, тест и движение."
+      },
+      {
+        tag: "02 / LAYERS",
+        short: "5 слоёв",
+        title: "Система держится на пяти слоях.",
+        line: "Личный бренд даёт поток, портфель даёт предмет разговора, первый круг даёт людей, MOST даёт сделки, реальные бизнесы дают проверку.",
+        word: "5 СЛОЁВ",
+        facts: ["Есть энергия, окружение, Бали/Москва/Азия, Telegram и Instagram.", "Есть портфель, первый круг, MOST и бизнесы для внедрения.", "Слои соединяются в деньги только через конкретные проекты."],
+        signals: [["Личный бренд", "Показывает движение и собирает доверие."], ["Портфель", "Даёт 10-3-1 фокус вместо 100 сырых идей."], ["MOST", "Матчит запросы, ресурсы и возможности в сделки."]],
+        actions: [["Связать", "Каждый публичный сигнал должен вести к проекту, человеку или пилоту.", "main"], ["Разделить", "Не смешивать бренд, продукт, клуб и продажи в одну кашу.", ""], ["Проверить", "У каждого слоя должен быть ближайший измеримый результат.", ""]],
+        why: "Слои полезны только тогда, когда между ними есть передача: контент ведёт к реакции, реакция — к таблице, таблица — к созвону."
+      },
+      {
+        tag: "03 / CONFLICT",
+        short: "Конфликт",
+        title: "Защита идей не должна останавливать движение.",
+        line: "Страх, что скопируют, нормальный. Но главный риск сейчас — что идеи останутся в столе и не пройдут проверку.",
+        word: "РИСК",
+        facts: ["Есть желание проявляться и собирать людей.", "Есть страх потерять контроль, код, связи и сделки.", "Нужна управляемая проявленность, а не молчание."],
+        signals: [["Можно показывать", "Боль, нишу, демо-кусок, состояние, кого ищем."], ["Нельзя раскрывать", "Код, доступы, финмодель, внутреннюю стратегию."], ["Баланс", "Дать людям зацепку, но не отдавать ядро."]],
+        actions: [["Открыть верхний слой", "Показывать достаточно, чтобы человек понял ценность и захотел включиться.", "main"], ["Закрыть ядро", "Доступы, архитектура и условия появляются только после фильтра.", ""], ["Фиксировать", "Все реакции и договорённости сразу заносить в систему.", ""]],
+        why: "Проявленность должна быть дозированной: видно направление и возможность, но не видно весь механизм."
+      },
+      {
+        tag: "04 / RULE",
+        short: "Раскрытие",
+        title: "Показывать слой, не отдавать ядро.",
+        line: "Первый контакт продаёт направление и проверяет человека. Полная архитектура появляется только после фильтра, созвона и договорённости.",
+        word: "СЛОЙ",
+        facts: ["Людям нужна ясная точка входа, а не вся вселенная.", "Правило раскрытия защищает код, деньги и партнёрства.", "Так можно привлекать людей без потери контроля."],
+        signals: [["Этап 1", "Общая ниша, боль, тип продукта, кого ищем."], ["Этап 2", "После ответов можно показать больше контекста."], ["Этап 3", "Доступы только после решения, теста или NDA."]],
+        actions: [["Задать границы", "Для каждого проекта написать, что можно говорить и что нельзя.", "main"], ["Отложить детали", "Если человек просит подробнее, сначала просим опыт и примеры.", ""], ["Согласовать условия", "Доли, деньги и доступы только через Виталия.", ""]],
+        why: "Граница раскрытия делает систему зрелой: люди видят шанс, но не получают всё до подтверждения вклада."
+      },
+      {
+        tag: "05 / MVP",
+        short: "MVP",
+        title: "MVP сейчас — это не приложение, а цикл запуска.",
+        line: "10 проектов в списке, 3 в фокусе, закрытый круг, Настя как фильтр, AI-агент как память, 1 пилот.",
+        word: "10-3-1",
+        facts: ["Не нужно сразу поднимать 100 продуктов.", "Нужен маленький повторяемый цикл запуска.", "Успех месяца — один проект дошёл до пилота."],
+        signals: [["10 проектов", "Можно объяснить, показать и двигать."], ["3 фокуса", "Ближе к деньгам, людям и демонстрации."], ["1 пилот", "Первое доказательство, что машина работает."]],
+        actions: [["Выбрать 10", "Собрать короткий список без идеальной оценки.", "main"], ["Сузить до 3", "Оставить только то, что реально двинуть сейчас.", ""], ["Довести 1", "Не расширяться, пока один пилот не ожил.", ""]],
+        why: "10-3-1 снимает перегруз: портфель остаётся широким, но текущая работа становится узкой и проверяемой."
+      },
+      {
+        tag: "06 / ROOM",
+        short: "Launch Room",
+        title: "Закрытый круг проверяет, кто вокруг чего оживает.",
+        line: "SPRUT Launch Room — группа на 20-40 человек, где каждый проект становится сигналом: кружочек, вопрос, запрос, реакция.",
+        word: "ROOM",
+        facts: ["Люди уже есть в окружении, но им нужен понятный вход.", "Группа превращает личный бренд в рабочую воронку.", "Реакции показывают, какие проекты стоит двигать."],
+        signals: [["Формат дня", "1 проект, 1 кружочек, 1 вопрос, 1 запрос кого ищу."], ["Состав", "Разработчики, предприниматели, эксперты, люди с трафиком."], ["Цель", "Не чат ради чата, а проверка интереса и ресурсов."]],
+        actions: [["Создать группу", "Не ждать идеального названия и упаковки.", "main"], ["Позвать 20-40", "Начать с людей, которым уже есть доверие.", ""], ["Собирать реакции", "Каждый отклик сразу превращать в таблицу и следующий шаг.", ""]],
+        why: "Закрытый круг даёт безопасную публичность: не весь рынок, но уже не внутренняя тишина."
+      },
+      {
+        tag: "07 / CARD",
+        short: "Карточка",
+        title: "Один проект — один лист.",
+        line: "Если проект нельзя открыть как короткую карточку, его рано отдавать Насте, фрилансеру или первому кругу.",
+        word: "ЛИСТ",
+        facts: ["Проект должен быть понятен без 40 минут голосовых.", "Карточка защищает границы раскрытия.", "Она превращает идею в задачу, пост и поиск людей."],
+        signals: [["Суть", "Что это, для кого, какая боль, что уже есть."], ["Недостача", "Разработчик, эксперт, трафик, маркетолог, клиент."], ["Граница", "Что можно говорить и что нельзя показывать."]],
+        actions: [["Заполнить", "Сделать карточки для 3 фокусных проектов.", "main"], ["Оценить атомы", "Отметить, чего не хватает для запуска.", ""], ["Назначить шаг", "У каждого проекта есть ответственный и дата следующего действия.", ""]],
+        why: "Карточка — это точка передачи. Без неё проект остаётся в голове и не может двигаться через других людей."
+      },
+      {
+        tag: "08 / NASTYA",
+        short: "Настя",
+        title: "Настя — портфельный оркестратор, не получатель хаоса.",
+        line: "Её первый квест: найти 3-5 сильных технических кандидатов под первые 1-3 проекта.",
+        word: "ФИЛЬТР",
+        facts: ["Ей нельзя давать всю вселенную SPRUT/MOST.", "Ей нужна таблица, правила фильтра и конкретный квест.", "Она передаёт Виталию только сильных или спорных кандидатов."],
+        signals: [["KPI 14 дней", "50 найдено, 30 сообщений, 10 ответов, 5 нормальных, 3 сильных."], ["Нельзя", "Доли, деньги, доступы, финальные решения."], ["Отчёт", "Кто найден, кто сильный, кто завис, что нужно от Виталия."]],
+        actions: [["Дать квест", "Найти технических кандидатов под проект N1.", "main"], ["Отсечь слабых", "Без портфолио, конкретики и готовности к тесту — в архив.", ""], ["Подключить Виталия", "Только когда есть сильный кандидат и краткая карточка.", ""]],
+        why: "Настя должна держать процесс, а не пытаться понять весь масштаб. Её польза — фильтр, фиксация и движение."
+      },
+      {
+        tag: "09 / FREELANCE",
+        short: "Атомы",
+        title: "Фрилансеры получают атомы, а не всю идею.",
+        line: "Внешним исполнителям можно отдавать маленькие проверяемые куски: дизайн, лендинг, список, скрипт, тест, нарезку.",
+        word: "АТОМ",
+        facts: ["Фрилансер полезен для точечного ускорения.", "Полный продукт и архитектура остаются внутри.", "Каждая задача должна иметь маленький результат и дедлайн."],
+        signals: [["Можно", "Лендинг, видео, база чатов, Notion, тест Mini App."], ["Нельзя", "Вся идея, полный код, стратегия, партнёры, финмодель."], ["Контроль", "Короткое ТЗ, критерий готовности, ссылка на результат."]],
+        actions: [["Нарезать задачи", "Разбить проект на атомы, которые можно проверить за 1-3 дня.", "main"], ["Ограничить доступ", "Давать только контекст, нужный для задачи.", ""], ["Принимать по DoD", "Результат должен быть виден, а не описан словами.", ""]],
+        why: "Фриланс нужен как ускоритель, но не как носитель стратегии. Маленький атом снижает риск и ускоряет проверку."
+      },
+      {
+        tag: "10 / AI",
+        short: "AI-агент",
+        title: "AI-агент — второй мозг и диспетчер памяти.",
+        line: "Он принимает поток мыслей, превращает его в документы, карточки, посты, ТЗ, отчёты и список зависших действий.",
+        word: "AGENT",
+        facts: ["Читать длинные простыни тяжело, голос и структура удобнее.", "AI может держать форму, шаблоны и ритм.", "Агент полезен только если создаёт артефакты, а не просто отвечает."],
+        signals: [["Вход", "Голосовое, чат, кусок текста, ссылка, таблица."], ["Выход", "Карточка, пост, ТЗ Насте, скрипт, отчёт, план."], ["Контроль", "Где нет следующего шага, кто завис, что заморозить."]],
+        actions: [["Завести навыки", "Отдельно: карточка проекта, ТЗ Насте, контент, MOST, аудиоскрипт.", "main"], ["Подключить хранилище", "Файлы и Notion важнее ещё одного чата.", ""], ["Держать ритм", "Ежедневно фиксировать входящие сигналы и действия.", ""]],
+        why: "AI-агент должен быть не собеседником ради разговора, а машиной фиксации и сборки следующего действия."
+      },
+      {
+        tag: "11 / RHYTHM",
+        short: "Ритм",
+        title: "Первые 7 дней запускают, первые 30 дней доказывают.",
+        line: "Неделя нужна для упаковки и старта группы. Месяц — чтобы получить кандидатов, тесты и первый пилот.",
+        word: "30 ДНЕЙ",
+        facts: ["Семидневный цикл убирает ожидание идеального момента.", "Тридцатидневный цикл проверяет людей и проект.", "После первого пилота можно расширять портфель."],
+        signals: [["7 дней", "10 проектов, 3 карточки, группа, кружочки, квест Насте."], ["14 дней", "Техническая воронка и 3-5 сильных кандидатов."], ["30 дней", "1 проект в пилоте с ролями, сроком и критерием результата."]],
+        actions: [["Стартовать неделю", "Сделать первый цикл без лишней автоматизации.", "main"], ["Давить на качество", "3 сильных кандидата лучше 100 слабых контактов.", ""], ["Не расширять", "Пока нет пилота, новые идеи идут в Inbox.", ""]],
+        why: "Ритм важнее вдохновения. Если есть недельный цикл, система начинает двигаться даже без идеальной структуры."
+      },
+      {
+        tag: "12 / FIRST",
+        short: "Первые 3",
+        title: "Первые три действия решают больше, чем ещё один большой план.",
+        line: "Выбрать 10 проектов. Сузить до 3. Открыть Launch Room и дать Насте конкретный технический квест.",
+        word: "СЕЙЧАС",
+        facts: ["Список 10 вытаскивает портфель из головы.", "Три карточки дают материал для группы и Насти.", "Первый квест запускает людей, а не разговоры."],
+        signals: [["Действие 1", "Сегодня выбрать 10 проектов из всего портфеля."], ["Действие 2", "Завтра выбрать 3 фокусных и сделать карточки."], ["Действие 3", "Открыть группу и дать Насте поиск технических кандидатов."]],
+        actions: [["Начать", "Открыть список проектов и выбрать первые 10 без перфекционизма.", "main"], ["Передать", "Дать Насте только 1-3 карточки и правила фильтра.", ""], ["Проверить", "Через 7 дней смотреть не идеи, а реакции, кандидатов и следующий шаг.", ""]],
+        why: "Система начнётся не с идеальной архитектуры, а с первого видимого движения и первой таблицы реакций."
+      }
+    ];
+
+    let active = 0;
+    let timer = null;
+    let activeAction = 0;
+    const $ = id => document.getElementById(id);
+    const factLabels = ["Человек", "Система", "Результат"];
+
+    function safe(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function two(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function hashToIndex() {
+      const match = location.hash.match(/slide-(\d+)/);
+      if (!match) return 0;
+      const next = Number(match[1]) - 1;
+      return Number.isFinite(next) ? Math.max(0, Math.min(steps.length - 1, next)) : 0;
+    }
+
+    function setStep(index, updateHash = true) {
+      active = (index + steps.length) % steps.length;
+      activeAction = 0;
+      if (updateHash) history.replaceState(null, "", `#slide-${active + 1}`);
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.startViewTransition(render);
+      } else {
+        render();
+      }
+    }
+
+    function selectAction(index) {
+      activeAction = index;
+      const step = steps[active];
+      const action = step.actions[index] || step.actions[0];
+      $("inspectTitle").textContent = action[0];
+      $("inspectText").textContent = `${action[1]} ${step.why}`;
+      document.querySelectorAll(".action-btn").forEach((button, i) => {
+        button.classList.toggle("main", i === activeAction);
+      });
+    }
+
+    function render() {
+      const step = steps[active];
+      $("count").textContent = `${two(active + 1)} / ${two(steps.length)}`;
+      $("progress").style.width = `${((active + 1) / steps.length) * 100}%`;
+      $("tag").textContent = step.tag;
+      $("title").textContent = step.title;
+      $("line").textContent = step.line;
+      $("word").textContent = step.word;
+      $("slideNo").textContent = `SLIDE ${two(active + 1)}`;
+
+      $("stepList").innerHTML = steps.map((item, index) => `
+        <button class="step-btn ${index === active ? "active" : ""}" data-step="${index}">
+          <i>${two(index + 1)}</i>
+          <span><b>${safe(item.short)}</b><span>${safe(item.tag.split("/")[1] || item.tag)}</span></span>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-step]").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.step)));
+      });
+
+      $("machine").innerHTML = steps.map((item, index) => `
+        <button class="machine-node ${index === active ? "active" : ""}" data-step="${index}" aria-label="${safe(item.short)}">
+          <small>${two(index + 1)}</small>
+          <strong>${safe(item.short)}</strong>
+        </button>
+      `).join("");
+      document.querySelectorAll(".machine-node").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.step)));
+      });
+
+      $("facts").innerHTML = step.facts.map((fact, index) => `
+        <div class="fact">
+          <b>${safe(factLabels[index])}</b>
+          <span>${safe(fact)}</span>
+        </div>
+      `).join("");
+
+      $("screen").innerHTML = `
+        <h2>${safe(step.short)}</h2>
+        <p class="mini">${safe(step.line)}</p>
+        ${step.signals.map(row => `
+          <div class="signal">
+            <b>${safe(row[0])}</b>
+            <span>${safe(row[1])}</span>
+          </div>
+        `).join("")}
+      `;
+
+      $("actions").innerHTML = step.actions.map((action, index) => `
+        <button class="action-btn ${index === activeAction ? "main" : ""}" data-action="${index}">
+          ${safe(action[0])}
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-action]").forEach(button => {
+        button.addEventListener("click", () => selectAction(Number(button.dataset.action)));
+      });
+
+      $("dots").innerHTML = steps.map((_, index) => `
+        <button class="dot ${index === active ? "active" : ""}" data-dot="${index}" aria-label="Слайд ${index + 1}">
+          ${index + 1}
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-dot]").forEach(button => {
+        button.addEventListener("click", () => setStep(Number(button.dataset.dot)));
+      });
+
+      selectAction(activeAction);
+    }
+
+    function togglePlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        $("play").textContent = "▶";
+        return;
+      }
+      $("play").textContent = "Ⅱ";
+      timer = setInterval(() => setStep(active + 1), 4800);
+    }
+
+    $("prev").addEventListener("click", () => setStep(active - 1));
+    $("next").addEventListener("click", () => setStep(active + 1));
+    $("play").addEventListener("click", togglePlay);
+    $("present").addEventListener("click", async () => {
+      document.body.classList.add("presenting");
+      if (document.documentElement.requestFullscreen) {
+        try { await document.documentElement.requestFullscreen(); } catch (error) {}
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) document.body.classList.remove("presenting");
+    });
+    addEventListener("keydown", event => {
+      if (event.key === "ArrowRight") setStep(active + 1);
+      if (event.key === "ArrowLeft") setStep(active - 1);
+      if (event.key === " ") {
+        event.preventDefault();
+        togglePlay();
+      }
+      if (event.key.toLowerCase() === "f") $("present").click();
+      if (event.key === "Escape") document.body.classList.remove("presenting");
+    });
+    addEventListener("hashchange", () => setStep(hashToIndex(), false));
+
+    active = hashToIndex();
+    history.replaceState(null, "", `#slide-${active + 1}`);
+    render();
+  </script>
+</body>
+</html>

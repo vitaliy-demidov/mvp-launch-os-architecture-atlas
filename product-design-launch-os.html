@@ -1,0 +1,1758 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MVP Launch OS - Architecture Handoff</title>
+  <meta name="description" content="Semaloop-inspired product website for MVP Launch OS: architecture handoff from idea to product, design, engineering, QA, launch, and support.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --paper: #f3f3f0;
+      --paper-2: #e6e5e0;
+      --ink: #1a1a1a;
+      --muted: rgba(26, 26, 26, .48);
+      --muted-strong: rgba(26, 26, 26, .64);
+      --border: rgba(26, 26, 26, .16);
+      --border-strong: rgba(26, 26, 26, .28);
+      --brand: #28775c;
+      --brand-dark: #174a3a;
+      --blue: #245dff;
+      --lime: #c6f26f;
+      --gold: #e0b15a;
+      --rose: #db695c;
+      --white: #ffffff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --stage-progress: 0;
+      --visual-y: 0px;
+      --visual-x: 0px;
+      --visual-tilt: 0deg;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      background: var(--paper);
+      padding: 64px 48px 0;
+    }
+
+    .container {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 36px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      font-weight: 720;
+      line-height: 1;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .pill {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: .6px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--paper);
+      padding: 0 16px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .74), 0 1px 2px rgba(26, 26, 26, .04);
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+      background: var(--white);
+    }
+
+    .pill.dark {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    h1 {
+      max-width: 1080px;
+      margin: 0;
+      font-size: 40px;
+      line-height: 44px;
+      letter-spacing: 0;
+      font-weight: 615;
+      text-wrap: balance;
+    }
+
+    .hero-form {
+      width: min(438px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 6px 6px 16px;
+      border: .6px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--white);
+    }
+
+    .hero-form input {
+      width: 100%;
+      min-width: 0;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .hero-form button {
+      height: 36px;
+      flex: 0 0 auto;
+      border: .6px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--white);
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 740;
+      line-height: 1;
+    }
+
+    .role-marquee {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 22px;
+      align-items: center;
+      margin-top: 24px;
+      color: var(--muted-strong);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .hero-demo {
+      height: 600px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: .6px solid rgba(255, 255, 255, .18);
+      background: #111815;
+      color: var(--white);
+      position: relative;
+    }
+
+    .hero-demo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: .8;
+    }
+
+    .hero-demo-shell {
+      position: relative;
+      height: 100%;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 22px;
+    }
+
+    .hero-left,
+    .hero-right {
+      min-width: 0;
+      border-radius: 8px;
+      border: .6px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.07);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-left {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .caption {
+      font-family: var(--mono);
+      color: rgba(255,255,255,.56);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .hero-left h2 {
+      max-width: 320px;
+      margin: 12px 0 0;
+      font-size: 34px;
+      line-height: 36px;
+      letter-spacing: 0;
+      font-weight: 620;
+      text-wrap: balance;
+    }
+
+    .route-card {
+      border-radius: 8px;
+      border: .6px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      padding: 16px;
+    }
+
+    .route-card b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .route-card p {
+      margin: 0;
+      color: rgba(255,255,255,.72);
+      font-size: 15px;
+      line-height: 1.38;
+      font-weight: 560;
+    }
+
+    .hero-right {
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+    }
+
+    .demo-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 36px;
+    }
+
+    .version {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border: .6px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      color: rgba(255,255,255,.72);
+      padding: 0 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .map-board {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      border: .6px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.15);
+      min-height: 0;
+    }
+
+    .map-line {
+      position: absolute;
+      left: 58px;
+      right: 58px;
+      top: 50%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--white), var(--blue), var(--brand), var(--gold), var(--rose));
+    }
+
+    .map-node {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      border: .6px solid rgba(255,255,255,.24);
+      background: #222a26;
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 18px 42px rgba(0,0,0,.28);
+    }
+
+    .map-node:nth-child(2) { left: 50px; top: 170px; }
+    .map-node:nth-child(3) { left: 155px; top: 245px; }
+    .map-node:nth-child(4) { left: 270px; top: 145px; }
+    .map-node:nth-child(5) { left: 390px; top: 250px; }
+    .map-node:nth-child(6) { left: 512px; top: 150px; }
+    .map-node:nth-child(7) { left: 636px; top: 238px; }
+
+    .floating-ticket {
+      position: absolute;
+      left: 54px;
+      bottom: 34px;
+      width: 330px;
+      border-radius: 8px;
+      border: .6px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.1);
+      padding: 14px;
+      color: rgba(255,255,255,.74);
+      font-size: 14px;
+      line-height: 1.36;
+    }
+
+    .floating-ticket b {
+      display: block;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+
+    .twocol {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .problem,
+    .solution {
+      padding-right: 90px;
+    }
+
+    .solution {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .label {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 680;
+      line-height: 20px;
+    }
+
+    .label code {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .twocol p {
+      max-width: 390px;
+      margin: 19px 0 0;
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 26px;
+      font-weight: 650;
+      text-wrap: balance;
+    }
+
+    .scroll-section {
+      position: relative;
+      height: 6200px;
+      margin-top: 0;
+    }
+
+    .sticky-stage {
+      position: sticky;
+      top: 56px;
+      height: 700px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--brand);
+      color: var(--white);
+    }
+
+    .stage-inner {
+      position: relative;
+      height: 100%;
+      width: 100%;
+    }
+
+    .stage-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 590px 1fr;
+    }
+
+    .visual-side {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-side::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.075) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.075) 1px, transparent 1px);
+      background-size: 38px 38px;
+      opacity: .5;
+    }
+
+    .scene-track {
+      position: absolute;
+      left: 136px;
+      top: 112px;
+      width: 318px;
+      display: flex;
+      flex-direction: column;
+      gap: 84px;
+      transform: translate3d(var(--visual-x), var(--visual-y), 0) rotate(var(--visual-tilt));
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+
+    .scene-panel {
+      flex: 0 0 430px;
+      border-radius: 22px;
+      border: .6px solid rgba(255,255,255,.2);
+      background: #f8f8f5;
+      color: var(--ink);
+      box-shadow: 0 28px 70px rgba(0,0,0,.24);
+      overflow: hidden;
+    }
+
+    .phone-top {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: .6px solid rgba(26,26,26,.12);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 900;
+      color: rgba(26,26,26,.54);
+      text-transform: uppercase;
+    }
+
+    .phone-body {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .input-card,
+    .doc-card,
+    .task-card,
+    .qa-card,
+    .support-card {
+      border-radius: 8px;
+      border: .6px solid rgba(26,26,26,.13);
+      background: var(--white);
+      padding: 12px;
+    }
+
+    .input-card strong,
+    .doc-card strong,
+    .task-card strong,
+    .qa-card strong,
+    .support-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    .input-card span,
+    .doc-card span,
+    .task-card span,
+    .qa-card span,
+    .support-card span {
+      display: block;
+      color: rgba(26,26,26,.58);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+    }
+
+    .mini-row {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 7px;
+      background: rgba(26,26,26,.055);
+      padding: 0 10px;
+      color: rgba(26,26,26,.56);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .mini-row b {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .status-line {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--brand), var(--gold));
+    }
+
+    .scroll-note {
+      position: absolute;
+      left: 158px;
+      top: 522px;
+      width: 274px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      border: .6px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.1);
+      color: rgba(255,255,255,.72);
+      padding: 0 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .copy-side {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding-left: 20px;
+    }
+
+    .copy-card {
+      width: 360px;
+      min-height: 180px;
+      color: var(--white);
+    }
+
+    .step-code {
+      margin-bottom: 28px;
+      color: rgba(255,255,255,.7);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .copy-card h3 {
+      margin: 0;
+      color: var(--white);
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 680;
+    }
+
+    .copy-card p {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,.72);
+      font-size: 15px;
+      line-height: 21px;
+      font-weight: 560;
+    }
+
+    .dot-rail {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transform: translateY(-50%);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: grid;
+      place-items: center;
+      border: .6px solid rgba(255,255,255,.3);
+      border-radius: 999px;
+    }
+
+    .dot span {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.34);
+      transition: background .16s ease;
+    }
+
+    .dot.active {
+      height: 64px;
+    }
+
+    .dot.active span {
+      background: var(--white);
+    }
+
+    .after-scroll {
+      margin-top: 0;
+    }
+
+    .quote {
+      width: min(624px, 100%);
+      margin: 0 auto;
+      padding: 64px 0;
+      text-align: center;
+      border-top: .6px solid var(--border);
+      border-bottom: .6px solid var(--border);
+    }
+
+    .quote-mark {
+      width: 80px;
+      height: 80px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 24px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: var(--white);
+      font-family: var(--mono);
+      font-weight: 900;
+    }
+
+    blockquote {
+      margin: 0;
+      color: var(--ink);
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 650;
+      text-wrap: balance;
+    }
+
+    .quote p {
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 21px;
+      font-weight: 650;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+      padding-top: 64px;
+      border-top: .6px solid var(--border);
+    }
+
+    .section-head h2 {
+      max-width: 520px;
+      margin: 22px 0 0;
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 650;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .section-head p {
+      max-width: 480px;
+      margin: 0;
+      color: var(--muted-strong);
+      font-size: 17px;
+      line-height: 25px;
+      font-weight: 600;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .feature {
+      min-height: 346px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: .6px solid var(--border);
+      background: var(--white);
+    }
+
+    .feature-visual {
+      height: 226px;
+      overflow: hidden;
+      border-bottom: .6px solid var(--border);
+      background: var(--paper-2);
+      padding: 16px;
+    }
+
+    .feature-screen {
+      height: 100%;
+      border-radius: 8px;
+      border: .6px solid rgba(26,26,26,.16);
+      background: #f8f8f5;
+      padding: 12px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .feature-screen.dark {
+      background: #151a18;
+      color: var(--white);
+      border-color: rgba(255,255,255,.16);
+    }
+
+    .feature-copy {
+      padding: 16px;
+    }
+
+    .feature-copy h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 22px;
+      font-weight: 720;
+    }
+
+    .feature-copy p {
+      margin: 0;
+      color: var(--muted-strong);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 560;
+    }
+
+    .debug {
+      display: grid;
+      grid-template-columns: 590px 590px;
+      gap: 20px;
+      padding-top: 64px;
+      border-top: .6px solid var(--border);
+    }
+
+    .debug-copy {
+      min-height: 590px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-right: 48px;
+    }
+
+    .debug-copy h2 {
+      max-width: 520px;
+      margin: 22px 0 0;
+      font-size: 36px;
+      line-height: 42px;
+      font-weight: 650;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .debug-copy p {
+      max-width: 520px;
+      margin: 0;
+      color: var(--muted-strong);
+      font-size: 17px;
+      line-height: 25px;
+      font-weight: 600;
+    }
+
+    .evidence {
+      height: 590px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: .6px solid var(--border);
+      background: var(--white);
+      display: grid;
+      grid-template-columns: 170px 1fr;
+    }
+
+    .evidence-tabs {
+      border-right: .6px solid var(--border);
+      background: var(--paper-2);
+      padding: 14px;
+      display: grid;
+      align-content: start;
+      gap: 7px;
+    }
+
+    .evidence-tabs button {
+      min-height: 34px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted-strong);
+      text-align: left;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 740;
+    }
+
+    .evidence-tabs button.active {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .evidence-main {
+      padding: 18px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .evidence-card {
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      border-radius: 8px;
+      border: .6px solid var(--border);
+      padding: 12px;
+    }
+
+    .evidence-card code {
+      color: var(--brand);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .evidence-card b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    .evidence-card span {
+      display: block;
+      color: var(--muted-strong);
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 560;
+    }
+
+    .small-badge {
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: .6px solid var(--border);
+      padding: 0 9px;
+      color: var(--muted-strong);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .team {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 64px;
+      border-top: .6px solid var(--border);
+    }
+
+    .team-copy {
+      min-height: 400px;
+      border-radius: 8px;
+      background: var(--paper-2);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .team-copy h2 {
+      max-width: 580px;
+      margin: 22px 0 0;
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 650;
+      text-wrap: balance;
+    }
+
+    .team-copy p {
+      max-width: 480px;
+      margin: 0;
+      color: var(--muted-strong);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .team-board {
+      min-height: 400px;
+      overflow: hidden;
+      border-radius: 8px;
+      border: .6px solid var(--border);
+      background: var(--white);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .team-cell {
+      min-height: 132px;
+      padding: 16px;
+      border-right: .6px solid var(--border);
+      border-bottom: .6px solid var(--border);
+    }
+
+    .team-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .team-cell b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+      line-height: 19px;
+    }
+
+    .team-cell span {
+      color: var(--muted-strong);
+      font-size: 13px;
+      line-height: 19px;
+      font-weight: 560;
+    }
+
+    .cta {
+      position: relative;
+      min-height: 464px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #b3c1b9;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cta h2 {
+      max-width: 640px;
+      margin: 22px 0 0;
+      font-size: 40px;
+      line-height: 44px;
+      letter-spacing: 0;
+      font-weight: 615;
+      text-wrap: balance;
+    }
+
+    .cta p {
+      max-width: 480px;
+      margin: 0 0 24px;
+      font-size: 17px;
+      line-height: 25px;
+      font-weight: 650;
+      text-wrap: balance;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 0;
+      min-height: 534px;
+      margin-top: -1px;
+      background: var(--paper-2);
+      padding: 80px 48px;
+    }
+
+    .footer-inner {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .footer-row {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: .6px solid var(--border);
+      padding-bottom: 64px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .footer-marquee {
+      overflow: hidden;
+      color: rgba(26,26,26,.2);
+      font-family: var(--mono);
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(36, 93, 255, .3);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 980px) {
+      .page {
+        padding: 28px 24px 0;
+      }
+
+      .main {
+        gap: 40px;
+      }
+
+      h1,
+      .cta h2 {
+        font-size: 34px;
+        line-height: 38px;
+      }
+
+      .role-marquee {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+
+      .hero-demo {
+        height: auto;
+      }
+
+      .hero-demo-shell,
+      .twocol,
+      .section-head,
+      .debug,
+      .team {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-demo-shell {
+        min-height: 760px;
+      }
+
+      .map-board {
+        min-height: 420px;
+      }
+
+      .problem,
+      .solution {
+        padding: 0;
+      }
+
+      .scroll-section {
+        height: 5200px;
+      }
+
+      .sticky-stage {
+        top: 24px;
+        height: 760px;
+      }
+
+      .stage-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 440px 1fr;
+      }
+
+      .scene-track {
+        left: calc(50% - 159px);
+        top: 62px;
+      }
+
+      .scroll-note {
+        left: calc(50% - 137px);
+        top: 392px;
+      }
+
+      .copy-side {
+        align-items: flex-start;
+        padding: 24px;
+      }
+
+      .copy-card {
+        width: calc(100% - 34px);
+      }
+
+      .dot-rail {
+        right: 16px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .debug-copy {
+        min-height: auto;
+        gap: 160px;
+        padding-right: 0;
+      }
+
+      .evidence {
+        height: auto;
+        min-height: 540px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        padding: 28px 16px 0;
+      }
+
+      .nav-actions {
+        display: none;
+      }
+
+      .hero-form {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 8px;
+        padding: 8px;
+      }
+
+      .hero-form input {
+        padding: 0 8px;
+      }
+
+      .hero-form button {
+        border-radius: 8px;
+      }
+
+      .role-marquee {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-demo-shell {
+        grid-template-columns: 1fr;
+        min-height: 920px;
+        padding: 16px;
+      }
+
+      .hero-left h2 {
+        font-size: 28px;
+        line-height: 32px;
+      }
+
+      .map-node {
+        width: 46px;
+        height: 46px;
+      }
+
+      .floating-ticket {
+        width: calc(100% - 32px);
+        left: 16px;
+      }
+
+      .scroll-section {
+        height: 5000px;
+      }
+
+      .sticky-stage {
+        height: 780px;
+      }
+
+      .scene-track {
+        width: 294px;
+        left: calc(50% - 147px);
+      }
+
+      .scene-panel {
+        flex-basis: 402px;
+      }
+
+      .scroll-note {
+        width: 250px;
+        left: calc(50% - 125px);
+      }
+
+      .stage-grid {
+        grid-template-rows: 430px 1fr;
+      }
+
+      .copy-side {
+        padding: 18px;
+      }
+
+      .copy-card {
+        width: calc(100% - 28px);
+      }
+
+      .section-head h2,
+      .debug-copy h2 {
+        font-size: 28px;
+        line-height: 34px;
+      }
+
+      .evidence {
+        grid-template-columns: 1fr;
+      }
+
+      .evidence-tabs {
+        border-right: 0;
+        border-bottom: .6px solid var(--border);
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .evidence-card {
+        grid-template-columns: 1fr;
+      }
+
+      .team-board {
+        grid-template-columns: 1fr;
+      }
+
+      .team-cell,
+      .team-cell:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .footer {
+        padding: 64px 16px;
+      }
+
+      .footer-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-links {
+        flex-wrap: wrap;
+      }
+
+      .footer-marquee {
+        font-size: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="main container">
+      <section class="hero" id="top">
+        <nav class="nav" aria-label="Навигация">
+          <a href="#top" class="logo" aria-label="MVP Launch OS home">
+            <span class="logo-mark">OS</span>
+            <span>MVP Launch OS</span>
+          </a>
+          <div class="nav-actions">
+            <a class="pill" href="#process">Process</a>
+            <a class="pill" href="#team">Team</a>
+          </div>
+        </nav>
+
+        <h1>Передавайте продукт от идеи до запуска так, чтобы владелец, дизайн, разработка и QA видели одну систему.</h1>
+
+        <form class="hero-form" id="heroForm">
+          <input id="ideaInput" value="MVP архитектура без хаоса" aria-label="Описание продукта">
+          <button type="submit">Собрать маршрут</button>
+        </form>
+
+        <div class="role-marquee" aria-label="Роли в цепочке">
+          <span>Owner</span>
+          <span>Product</span>
+          <span>UX/UI</span>
+          <span>Frontend</span>
+          <span>Backend</span>
+          <span>QA</span>
+          <span>Support</span>
+          <span>Iteration</span>
+        </div>
+      </section>
+
+      <section class="hero-demo" aria-label="Architecture dashboard">
+        <div class="hero-demo-shell">
+          <div class="hero-left">
+            <div>
+              <div class="caption">architecture handoff</div>
+              <h2>Один живой маршрут для всей команды.</h2>
+            </div>
+            <div class="route-card">
+              <b id="ideaLabel">MVP архитектура без хаоса</b>
+              <p>Каждый следующий человек получает не пересказ в чате, а конкретный артефакт: PRD, карту интерфейсов, техспеку, задачу, QA и changelog.</p>
+            </div>
+          </div>
+
+          <div class="hero-right">
+            <div class="demo-top">
+              <div>
+                <div class="caption">route preview</div>
+                <strong>meaning -> release -> loop</strong>
+              </div>
+              <span class="version">v1.0 / ready</span>
+            </div>
+            <div class="map-board" aria-hidden="true">
+              <div class="map-line"></div>
+              <div class="map-node">00</div>
+              <div class="map-node">04</div>
+              <div class="map-node">06</div>
+              <div class="map-node">05</div>
+              <div class="map-node">10</div>
+              <div class="map-node">11</div>
+              <div class="floating-ticket">
+                <b>Следующий человек не гадает</b>
+                Смысл превращается в требования, интерфейс, технику, задачи, проверку, запуск и поддержку.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="twocol" aria-label="Проблема и решение">
+        <article class="problem">
+          <div class="label"><code>00</code><span>Problem</span></div>
+          <p>Команды часто строят один продукт в разных головах: владелец говорит смысл, дизайнер рисует путь, разработчики додумывают поведение, QA принимает по памяти.</p>
+        </article>
+        <article class="solution">
+          <div class="label"><code>01</code><span>Solution</span></div>
+          <p>Единая архитектурная цепочка связывает смысл, требования, интерфейс, технику, задачи, проверку и поддержку в один проверяемый маршрут.</p>
+        </article>
+      </section>
+
+      <section class="scroll-section" id="process" aria-label="Scroll-driven process">
+        <div class="sticky-stage" id="stickyStage">
+          <div class="stage-inner">
+            <div class="stage-grid">
+              <div class="visual-side">
+                <div class="scene-track" id="sceneTrack" aria-hidden="true">
+                  <div class="scene-panel">
+                    <div class="phone-top"><span>00 logic</span><span>draft</span></div>
+                    <div class="phone-body">
+                      <div class="input-card"><strong>Кто пользователь?</strong><span>Опишите боль, контекст и главный результат простыми словами.</span></div>
+                      <div class="mini-row"><b>Owner</b><span>vision</span></div>
+                      <div class="mini-row"><b>Scenario</b><span>main flow</span></div>
+                      <div class="mini-row"><b>Success</b><span>clear outcome</span></div>
+                      <div class="status-line"></div>
+                    </div>
+                  </div>
+
+                  <div class="scene-panel">
+                    <div class="phone-top"><span>04 PRD</span><span>review</span></div>
+                    <div class="phone-body">
+                      <div class="doc-card"><strong>Что входит в MVP?</strong><span>Функции, роли, ограничения и Post-MVP отделены заранее.</span></div>
+                      <div class="mini-row"><b>MVP</b><span>7 функций</span></div>
+                      <div class="mini-row"><b>Post-MVP</b><span>12 идей</span></div>
+                      <div class="mini-row"><b>Acceptance</b><span>product-level</span></div>
+                      <div class="status-line"></div>
+                    </div>
+                  </div>
+
+                  <div class="scene-panel">
+                    <div class="phone-top"><span>06 / 08 design</span><span>ready</span></div>
+                    <div class="phone-body">
+                      <div class="doc-card"><strong>Как пользователь проходит путь?</strong><span>Карта экранов, состояния, ошибки, переходы и proto-spec.</span></div>
+                      <div class="mini-row"><b>Routes</b><span>/login /dashboard</span></div>
+                      <div class="mini-row"><b>States</b><span>loading error empty</span></div>
+                      <div class="mini-row"><b>Mobile</b><span>first checked</span></div>
+                      <div class="status-line"></div>
+                    </div>
+                  </div>
+
+                  <div class="scene-panel">
+                    <div class="phone-top"><span>05 / 09 tech</span><span>contracted</span></div>
+                    <div class="phone-body">
+                      <div class="task-card"><strong>Как это работает под капотом?</strong><span>Модули, API, данные, роли, окружения, безопасность и rollback.</span></div>
+                      <div class="mini-row"><b>API</b><span>versioned</span></div>
+                      <div class="mini-row"><b>Data</b><span>entities mapped</span></div>
+                      <div class="mini-row"><b>Access</b><span>server-side</span></div>
+                      <div class="status-line"></div>
+                    </div>
+                  </div>
+
+                  <div class="scene-panel">
+                    <div class="phone-top"><span>10 / 11 QA</span><span>approved</span></div>
+                    <div class="phone-body">
+                      <div class="qa-card"><strong>Как доказать, что готово?</strong><span>Задачи имеют контекст, scope, DoR, DoD, smoke и приемку.</span></div>
+                      <div class="mini-row"><b>Tasks</b><span>handoff clean</span></div>
+                      <div class="mini-row"><b>QA</b><span>critical flows</span></div>
+                      <div class="mini-row"><b>Launch</b><span>support runbook</span></div>
+                      <div class="status-line"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="scroll-note"><span id="versionLabel">v1.00.000</span><span>-></span></div>
+              </div>
+
+              <div class="copy-side">
+                <article class="copy-card" aria-live="polite">
+                  <div class="step-code" id="stepCode">01a</div>
+                  <h3 id="stepTitle">Опишите, что действительно должно работать</h3>
+                  <p id="stepText">Начните не с кнопок и технологий, а с человеческого сценария: кто пользователь, какая боль, какой результат считается успешным.</p>
+                </article>
+              </div>
+            </div>
+            <div class="dot-rail" id="dotRail" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quote" aria-label="Главная мысль">
+        <div class="quote-mark">OS</div>
+        <blockquote>“Это не бюрократия. Это способ сделать так, чтобы владелец, дизайнер, разработчик и приемщик видели один и тот же продукт.”</blockquote>
+        <p>Главная проверка системы: новый человек понимает продукт без созвона.</p>
+      </section>
+
+      <section aria-label="Core features">
+        <div class="section-head">
+          <div>
+            <div class="label"><code>02</code><span>Core features</span></div>
+            <h2>Сделано для реальной сложности MVP, где важны и смысл, и исполнение.</h2>
+          </div>
+          <p>Система не заставляет вести документы ради документов. Она показывает, какой минимум нужен сейчас, и что добавлять по мере роста команды, бюджета, интеграций и поддержки.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-visual">
+              <div class="feature-screen">
+                <div class="mini-row"><b>00 Logic</b><span>Draft</span></div>
+                <div class="mini-row"><b>04 PRD</b><span>Review</span></div>
+                <div class="mini-row"><b>06 Map</b><span>Ready</span></div>
+                <div class="mini-row"><b>08 Spec</b><span>Ready</span></div>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <h3>Документы как передача эстафеты</h3>
+              <p>Каждый артефакт отвечает на один вопрос и помогает следующему человеку сделать работу без догадок.</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-visual">
+              <div class="feature-screen dark">
+                <div class="mini-row"><b>API</b><span>contract</span></div>
+                <div class="mini-row"><b>Data</b><span>model</span></div>
+                <div class="mini-row"><b>Roles</b><span>access</span></div>
+                <div class="mini-row"><b>Deploy</b><span>rollback</span></div>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <h3>Техника без скрытых предположений</h3>
+              <p>Фронтенд и бэкенд видят данные, API, права, окружения, ошибки и границы ответственности заранее.</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-visual">
+              <div class="feature-screen">
+                <div class="mini-row"><b>DoR</b><span>clear</span></div>
+                <div class="mini-row"><b>DoD</b><span>checked</span></div>
+                <div class="mini-row"><b>QA</b><span>passed</span></div>
+                <div class="mini-row"><b>Support</b><span>live</span></div>
+              </div>
+            </div>
+            <div class="feature-copy">
+              <h3>Приемка по фактам</h3>
+              <p>Definition of Ready и Done переводят спор из “мне кажется” в список проверяемых условий.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="debug" aria-label="Debug faster equivalent">
+        <div class="debug-copy">
+          <div>
+            <div class="label"><code>03</code><span>Handoff visibility</span></div>
+            <h2>Видно, что произошло на каждом шаге, кто получил артефакт и по каким критериям двигаться дальше.</h2>
+          </div>
+          <p>Исполнитель открывает задачу и видит контекст, цель, ссылки на PRD, интерфейс, API, модель данных и проверку. QA понимает, что доказывать. Владелец понимает, что принимать.</p>
+        </div>
+
+        <div class="evidence">
+          <div class="evidence-tabs" aria-label="Роли">
+            <button class="active" type="button" data-view="dev">Developer</button>
+            <button type="button" data-view="qa">QA</button>
+            <button type="button" data-view="owner">Owner</button>
+            <button type="button" data-view="support">Support</button>
+          </div>
+          <div class="evidence-main" id="evidenceMain" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="team" id="team" aria-label="Команда">
+        <div class="team-copy">
+          <div>
+            <div class="label"><code>04</code><span>Team</span></div>
+            <h2>Сайт показывает не просто архитектуру приложения, а архитектуру взаимодействия команды.</h2>
+          </div>
+          <p>Владелец держит смысл и ограничения. Продукт превращает это в объем. Дизайн фиксирует путь и состояния. Разработка строит систему. QA доказывает готовность. Support возвращает данные в новую итерацию.</p>
+        </div>
+        <div class="team-board">
+          <div class="team-cell"><b>Owner</b><span>смысл, деньги, ограничения, критерий успеха</span></div>
+          <div class="team-cell"><b>Product</b><span>scope, PRD, приоритеты и вопросы</span></div>
+          <div class="team-cell"><b>UX/UI</b><span>карта экранов, прототип, состояния</span></div>
+          <div class="team-cell"><b>Frontend</b><span>интерфейс, клиентская логика, адаптивность</span></div>
+          <div class="team-cell"><b>Backend</b><span>данные, API, интеграции, безопасность</span></div>
+          <div class="team-cell"><b>QA + Support</b><span>приемка, changelog, runbook, новая итерация</span></div>
+        </div>
+      </section>
+
+      <section class="cta" aria-label="Get started">
+        <div>
+          <div class="label"><code>05</code><span>Get started</span></div>
+          <h2>Начните с минимального набора и добавляйте сложность только когда она нужна.</h2>
+        </div>
+        <div>
+          <p>Для маленького MVP достаточно семи артефактов: логика работы, PRD, карта интерфейсов, техническая спецификация, модель данных, задачи и QA.</p>
+          <a class="pill dark" href="#process">Смотреть движение</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-row">
+        <a href="#top" class="logo">
+          <span class="logo-mark">OS</span>
+          <span>MVP Launch OS</span>
+        </a>
+        <div class="footer-links">
+          <a href="#process">Process</a>
+          <a href="#team">Team</a>
+          <a href="#top">Top</a>
+        </div>
+      </div>
+      <div class="footer-marquee">MEANING -> REQUIREMENTS -> INTERFACE -> TECH -> TASKS -> QA -> LAUNCH -> SUPPORT</div>
+    </div>
+  </footer>
+
+  <script>
+    const stage = document.getElementById("stickyStage");
+    const section = document.getElementById("process");
+    const sceneTrack = document.getElementById("sceneTrack");
+    const stepCode = document.getElementById("stepCode");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepText = document.getElementById("stepText");
+    const versionLabel = document.getElementById("versionLabel");
+    const dotRail = document.getElementById("dotRail");
+    const evidenceMain = document.getElementById("evidenceMain");
+    const evidenceButtons = Array.from(document.querySelectorAll("[data-view]"));
+
+    const steps = [
+      {
+        code: "01a",
+        title: "Опишите, что действительно должно работать",
+        text: "Начните не с кнопок и технологий, а с человеческого сценария: кто пользователь, какая боль, какой результат считается успешным.",
+        version: "v1.00.000"
+      },
+      {
+        code: "01b",
+        title: "Зафиксируйте объем MVP",
+        text: "PRD отделяет первую версию от Post-MVP и дает команде общий язык для решений, компромиссов и приемки.",
+        version: "v1.02.014"
+      },
+      {
+        code: "01c",
+        title: "Покажите путь и состояния",
+        text: "Карта интерфейсов и proto-spec объясняют экраны, переходы, ошибки, loading, empty и success до начала разработки.",
+        version: "v1.04.108"
+      },
+      {
+        code: "01d",
+        title: "Свяжите дизайн с техникой",
+        text: "Техспека, модель данных и API-контракты дают разработке понятную систему без скрытых предположений.",
+        version: "v1.06.221"
+      },
+      {
+        code: "01e",
+        title: "Доведите до проверки и новой итерации",
+        text: "Задачи, QA, changelog и support runbook закрывают цикл: что сделать, как доказать готовность и что улучшать дальше.",
+        version: "v1.09.340"
+      }
+    ];
+
+    const evidence = {
+      dev: [
+        ["04", "PRD", "понять объем MVP, ограничения и пользовательские истории", "linked"],
+        ["06", "Interface map", "увидеть экраны, маршруты и состояния", "ready"],
+        ["05", "Tech spec", "собрать API, данные и модули", "review"],
+        ["10", "Task", "получить исполняемый scope и DoD", "ready"]
+      ],
+      qa: [
+        ["08", "Proto-spec", "проверить поведение интерфейса", "ready"],
+        ["10", "Task", "сверить ожидаемый результат", "ready"],
+        ["11", "QA", "пройти smoke, роли, адаптив и ошибки", "active"],
+        ["12", "Changelog", "зафиксировать изменения", "live"]
+      ],
+      owner: [
+        ["02", "Owner vector", "сверить направление и ограничения", "review"],
+        ["03", "Metric", "понять критерий пользы", "draft"],
+        ["04", "PRD", "принять объем первой версии", "ready"],
+        ["11", "Acceptance", "решить запускать или доработать", "pending"]
+      ],
+      support: [
+        ["12", "Changelog", "что изменилось и что известно", "live"],
+        ["Runbook", "Support", "где смотреть логи и как откатиться", "ready"],
+        ["Risk", "Open questions", "что требует внимания", "watch"],
+        ["Loop", "Iteration", "что вернется в следующий PRD", "next"]
+      ]
+    };
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function renderDots(active) {
+      dotRail.innerHTML = steps.map((_, index) => `<div class="dot ${index === active ? "active" : ""}"><span></span></div>`).join("");
+    }
+
+    function updateStage() {
+      const rect = section.getBoundingClientRect();
+      const max = section.offsetHeight - window.innerHeight;
+      const raw = clamp((window.scrollY - (window.scrollY + rect.top)) / max, 0, 1);
+      const scaled = raw * (steps.length - 1);
+      const active = clamp(Math.round(scaled), 0, steps.length - 1);
+      const local = scaled - Math.floor(scaled);
+      const panelGap = window.innerWidth <= 620 ? 486 : 514;
+      const visualY = -(scaled * panelGap);
+      const visualX = Math.sin(raw * Math.PI * 2) * 18;
+      const visualTilt = Math.sin(raw * Math.PI) * -3;
+      document.documentElement.style.setProperty("--stage-progress", raw.toFixed(4));
+      document.documentElement.style.setProperty("--visual-y", `${visualY.toFixed(1)}px`);
+      document.documentElement.style.setProperty("--visual-x", `${visualX.toFixed(1)}px`);
+      document.documentElement.style.setProperty("--visual-tilt", `${visualTilt.toFixed(2)}deg`);
+      const step = steps[active];
+      stepCode.textContent = step.code;
+      stepTitle.textContent = step.title;
+      stepText.textContent = step.text;
+      versionLabel.textContent = step.version;
+      renderDots(active);
+      sceneTrack.style.opacity = String(1 - Math.max(0, local - .82) * .25);
+    }
+
+    function renderEvidence(key) {
+      evidenceMain.innerHTML = evidence[key].map(item => `
+        <article class="evidence-card">
+          <code>${item[0]}</code>
+          <div><b>${item[1]}</b><span>${item[2]}</span></div>
+          <span class="small-badge">${item[3]}</span>
+        </article>
+      `).join("");
+    }
+
+    evidenceButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        evidenceButtons.forEach(item => item.classList.toggle("active", item === button));
+        renderEvidence(button.dataset.view);
+      });
+    });
+
+    document.getElementById("heroForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const value = document.getElementById("ideaInput").value.trim() || "MVP архитектура";
+      document.getElementById("ideaLabel").textContent = value;
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    let ticking = false;
+    function requestStageUpdate() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        updateStage();
+        ticking = false;
+      });
+    }
+
+    window.addEventListener("scroll", requestStageUpdate, { passive: true });
+    window.addEventListener("resize", requestStageUpdate);
+    renderDots(0);
+    renderEvidence("dev");
+    updateStage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071323">
+  <title>MVP Launch OS | Architecture Build Process</title>
+  <meta name="description" content="Интерактивная презентация MVP Launch OS: от продуктового смысла до архитектуры, разработки, QA и запуска.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23071323'/%3E%3Cpath d='M16 5l11 11-11 11L5 16z' fill='none' stroke='%23ffc20e' stroke-width='3'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f6f7f3;
+      --muted: rgba(246, 247, 243, .72);
+      --quiet: rgba(246, 247, 243, .48);
+      --line: rgba(246, 247, 243, .18);
+      --dark: #071323;
+      --plum: #251d28;
+      --deep: #001e2e;
+      --panel: rgba(7, 19, 35, .68);
+      --panel-strong: rgba(7, 19, 35, .86);
+      --yellow: #ffc20e;
+      --amber: #ff9d2e;
+      --magenta: #b8006b;
+      --blue: #3860be;
+      --teal: #4bd8c8;
+      --green: #7fd076;
+      --nav-h: 76px;
+      --mx: 0;
+      --my: 0;
+      --scroll: 0;
+      --phase-progress: 0;
+      --font-ui: Arial, Helvetica, sans-serif;
+      --font-display: Impact, "Arial Black", "Helvetica Neue Condensed", var(--font-ui);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--dark);
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        linear-gradient(180deg, rgba(0, 30, 46, .94) 0%, rgba(37, 29, 40, .98) 48%, #050b15 100%);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+    }
+
+    body.is-locked {
+      overflow: hidden;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .16;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px);
+      background-size: 52px 52px, 52px 52px;
+      mask-image: linear-gradient(180deg, transparent 0%, black 12%, black 82%, transparent 100%);
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+      padding: 18px clamp(18px, 4vw, 54px);
+      color: var(--ink);
+      background: linear-gradient(180deg, rgba(1, 10, 20, .84), rgba(1, 10, 20, .28) 70%, transparent);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: start;
+      min-width: 0;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 194, 14, .58);
+      background: rgba(255, 194, 14, .08);
+      box-shadow: inset 0 0 24px rgba(255, 194, 14, .12);
+    }
+
+    .brand-mark span {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--yellow);
+      transform: rotate(45deg);
+    }
+
+    .brand-name {
+      max-width: 180px;
+      white-space: normal;
+    }
+
+    .nav-center {
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav-center::before,
+    .nav-center::after {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 194, 14, .86), transparent);
+    }
+
+    .nav-actions {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-button,
+    .text-button {
+      min-height: 42px;
+      border: 1px solid rgba(246, 247, 243, .2);
+      background: rgba(246, 247, 243, .06);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: border-color .25s ease, background .25s ease, transform .25s ease;
+    }
+
+    .icon-button:hover,
+    .text-button:hover {
+      border-color: rgba(255, 194, 14, .66);
+      background: rgba(255, 194, 14, .12);
+      transform: translateY(-1px);
+    }
+
+    .text-button {
+      display: inline-grid;
+      place-items: center;
+      padding: 0 18px;
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .icon-button {
+      position: relative;
+      width: 44px;
+      padding: 0;
+    }
+
+    .icon-button span,
+    .icon-button::before,
+    .icon-button::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      background: var(--ink);
+      transition: transform .28s ease, opacity .28s ease;
+    }
+
+    .icon-button::before {
+      top: 13px;
+    }
+
+    .icon-button span {
+      top: 20px;
+    }
+
+    .icon-button::after {
+      top: 27px;
+    }
+
+    body.menu-open .menu-button::before {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    body.menu-open .menu-button span {
+      opacity: 0;
+    }
+
+    body.menu-open .menu-button::after {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .entry {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        linear-gradient(90deg, rgba(0, 30, 46, .96), rgba(37, 29, 40, .76)),
+        url("launch-os-nrg-assets/architecture-power-grid.png") center / cover no-repeat;
+      transition: opacity .7s ease, visibility .7s ease, transform .7s ease;
+    }
+
+    .entry::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, .42), transparent 38%, rgba(0, 0, 0, .7)),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 18vw);
+      pointer-events: none;
+    }
+
+    body.is-entered .entry {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .entry-panel {
+      position: relative;
+      width: min(860px, 100%);
+      text-align: center;
+      padding-top: 8vh;
+    }
+
+    .entry-kicker {
+      margin: 0 0 22px;
+      color: var(--yellow);
+      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .entry-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(62px, 11vw, 160px);
+      line-height: .82;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .entry-copy {
+      width: min(540px, 100%);
+      margin: 28px auto 34px;
+      color: var(--muted);
+      font-size: clamp(15px, 1.7vw, 19px);
+      line-height: 1.45;
+    }
+
+    .primary-button {
+      display: inline-grid;
+      grid-template-columns: auto 42px;
+      align-items: center;
+      gap: 18px;
+      min-height: 58px;
+      padding: 0 8px 0 26px;
+      border: 1px solid rgba(255, 194, 14, .74);
+      background: linear-gradient(90deg, rgba(255, 194, 14, .98), rgba(255, 157, 46, .96));
+      color: #071323;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+      cursor: pointer;
+      box-shadow: 0 18px 70px rgba(255, 157, 46, .26);
+      transition: transform .28s ease, box-shadow .28s ease;
+    }
+
+    .primary-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 84px rgba(255, 157, 46, .34);
+    }
+
+    .primary-button i {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 19, 35, .96);
+      color: var(--yellow);
+      font-style: normal;
+      font-size: 18px;
+    }
+
+    .menu-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      z-index: 55;
+      width: min(510px, 100vw);
+      padding: calc(var(--nav-h) + 28px) clamp(20px, 5vw, 48px) 34px;
+      background:
+        linear-gradient(180deg, rgba(7, 19, 35, .97), rgba(37, 29, 40, .98)),
+        linear-gradient(90deg, rgba(255, 194, 14, .07), transparent);
+      border-left: 1px solid rgba(246, 247, 243, .14);
+      transform: translateX(104%);
+      visibility: hidden;
+      transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility .45s ease;
+      box-shadow: -28px 0 80px rgba(0, 0, 0, .36);
+    }
+
+    body.menu-open .menu-panel {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    .menu-panel h2 {
+      margin: 0 0 26px;
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 78px);
+      line-height: .86;
+      text-transform: uppercase;
+    }
+
+    .menu-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .menu-link {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 16px;
+      align-items: center;
+      min-height: 66px;
+      border-top: 1px solid rgba(246, 247, 243, .13);
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 900;
+      transition: color .24s ease, padding-left .24s ease;
+    }
+
+    .menu-link span {
+      color: var(--yellow);
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .menu-link:hover,
+    .menu-link.is-active {
+      color: var(--ink);
+      padding-left: 10px;
+    }
+
+    .os-popover {
+      position: fixed;
+      top: calc(var(--nav-h) + 10px);
+      right: clamp(18px, 4vw, 54px);
+      z-index: 70;
+      width: min(340px, calc(100vw - 36px));
+      padding: 22px;
+      background: rgba(7, 19, 35, .93);
+      border: 1px solid rgba(255, 194, 14, .42);
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .36);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+    }
+
+    body.os-open .os-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .os-popover h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      font-size: 34px;
+      line-height: .9;
+    }
+
+    .os-popover p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+    }
+
+    .scene {
+      position: relative;
+      min-height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .scene-asset {
+      position: absolute;
+      inset: -4vh -4vw;
+      z-index: -3;
+      width: calc(100% + 8vw);
+      height: calc(100% + 8vh);
+      object-fit: cover;
+      transform:
+        translate3d(calc(var(--mx) * -12px), calc(var(--my) * -10px), 0)
+        scale(1.04);
+      filter: saturate(1.08) contrast(1.06);
+      transform-origin: center;
+      transition: transform .2s ease-out;
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background:
+        linear-gradient(90deg, rgba(0, 30, 46, .96) 0%, rgba(0, 30, 46, .62) 30%, rgba(37, 29, 40, .22) 58%, rgba(3, 8, 16, .88) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, .38), transparent 42%, rgba(0, 0, 0, .76));
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(255, 194, 14, .11) 0 1px, transparent 1px 100%),
+        linear-gradient(0deg, rgba(246, 247, 243, .05) 0 1px, transparent 1px 100%);
+      background-size: 14vw 100%, 100% 18vh;
+      opacity: .42;
+      mask-image: linear-gradient(90deg, black, transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero {
+      display: grid;
+      align-items: end;
+      padding: calc(var(--nav-h) + 4vh) clamp(18px, 5vw, 72px) clamp(34px, 6vh, 72px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .42fr);
+      gap: clamp(24px, 5vw, 70px);
+      align-items: end;
+      width: 100%;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--yellow);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .hero-title,
+    .display-title {
+      margin: 0;
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      font-size: clamp(72px, 12vw, 168px);
+      line-height: .78;
+      font-weight: 900;
+      text-wrap: balance;
+      text-shadow: 0 20px 70px rgba(0, 0, 0, .34);
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 22px;
+      align-content: end;
+      max-width: 440px;
+      padding-bottom: 10px;
+    }
+
+    .hero-side p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.5vw, 20px);
+      line-height: 1.48;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 88px;
+      padding: 14px 12px 12px;
+      border: 1px solid rgba(246, 247, 243, .16);
+      background: rgba(7, 19, 35, .46);
+      backdrop-filter: blur(12px);
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--yellow);
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 44px);
+      line-height: .86;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 950;
+    }
+
+    .scroll-cue::before {
+      content: "";
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 194, 14, .7);
+      background:
+        linear-gradient(45deg, transparent 44%, var(--yellow) 44% 56%, transparent 56%),
+        rgba(255, 194, 14, .08);
+      transform: rotate(45deg);
+    }
+
+    .hotspot {
+      position: absolute;
+      z-index: 4;
+      width: min(300px, 28vw);
+      min-height: 126px;
+      padding: 16px;
+      border: 1px solid rgba(246, 247, 243, .18);
+      background: rgba(7, 19, 35, .62);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 26px 80px rgba(0, 0, 0, .26);
+      transform: translate3d(0, calc(var(--scroll) * -18px), 0);
+    }
+
+    .hotspot::before {
+      content: "";
+      position: absolute;
+      inset: -1px auto auto -1px;
+      width: 48px;
+      height: 3px;
+      background: var(--yellow);
+    }
+
+    .hotspot b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .hotspot p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.42;
+    }
+
+    .hotspot-a {
+      top: 20%;
+      right: 9%;
+    }
+
+    .hotspot-b {
+      top: 15%;
+      left: 7%;
+      bottom: auto;
+      transform: translate3d(0, calc(var(--scroll) * 16px), 0);
+    }
+
+    .section-band {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      align-items: center;
+      padding: clamp(80px, 12vh, 150px) clamp(18px, 5vw, 72px);
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(5, 11, 21, .94), rgba(37, 29, 40, .9)),
+        radial-gradient(120% 90% at 70% 30%, rgba(56, 96, 190, .18), transparent 55%);
+    }
+
+    .section-band::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 194, 14, .18), transparent 1px),
+        linear-gradient(rgba(246, 247, 243, .06), transparent 1px);
+      background-size: 18vw 100%, 100% 128px;
+      opacity: .34;
+      pointer-events: none;
+    }
+
+    .band-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(280px, .54fr);
+      gap: clamp(28px, 6vw, 90px);
+      align-items: end;
+      width: min(1480px, 100%);
+      margin: 0 auto;
+    }
+
+    .band-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2vw, 27px);
+      line-height: 1.35;
+    }
+
+    .band-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .band-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 18px;
+      align-items: center;
+      min-height: 76px;
+      border-top: 1px solid rgba(246, 247, 243, .16);
+    }
+
+    .band-row strong {
+      color: var(--yellow);
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .band-row span {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+      line-height: 1.3;
+    }
+
+    .start-section {
+      min-height: 92svh;
+      display: grid;
+      place-items: center;
+      padding: clamp(76px, 10vh, 132px) clamp(18px, 5vw, 72px);
+      background:
+        linear-gradient(180deg, #050b15 0%, rgba(0, 30, 46, .94) 100%);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .start-inner {
+      width: min(960px, 100%);
+    }
+
+    .start-inner .display-title {
+      font-size: clamp(76px, 14vw, 178px);
+    }
+
+    .start-inner p {
+      width: min(560px, 100%);
+      margin: 26px auto 32px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.6vw, 20px);
+      line-height: 1.45;
+    }
+
+    .phase-runway {
+      position: relative;
+      height: 620svh;
+      background: #050b15;
+    }
+
+    .phase-pin {
+      position: sticky;
+      top: 0;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, .86fr);
+      align-items: end;
+      gap: clamp(24px, 4vw, 64px);
+      padding: calc(var(--nav-h) + 34px) clamp(18px, 5vw, 72px) clamp(24px, 5vh, 64px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .phase-bg {
+      position: absolute;
+      inset: -4vh -4vw;
+      z-index: -3;
+      width: calc(100% + 8vw);
+      height: calc(100% + 8vh);
+      object-fit: cover;
+      transform:
+        translate3d(calc(var(--mx) * -18px), calc(var(--my) * -13px), 0)
+        scale(calc(1.04 + (var(--phase-progress) * .035)));
+      filter: saturate(1.04) contrast(1.08) brightness(.78);
+      transition: transform .12s linear;
+    }
+
+    .phase-pin::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background:
+        linear-gradient(90deg, rgba(0, 30, 46, .98) 0%, rgba(0, 30, 46, .76) 35%, rgba(37, 29, 40, .32) 64%, rgba(5, 11, 21, .94) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, .44), transparent 48%, rgba(0, 0, 0, .76));
+    }
+
+    .phase-pin::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(255, 194, 14, .14) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(246, 247, 243, .05) 1px, transparent 1px);
+      background-size: 12.5vw 100%, 100% 16.66vh;
+      opacity: .38;
+      mask-image: linear-gradient(90deg, black, transparent 76%);
+      pointer-events: none;
+    }
+
+    .phase-copy {
+      position: relative;
+      z-index: 4;
+      width: min(760px, 100%);
+    }
+
+    .phase-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      color: var(--yellow);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .phase-index::after {
+      content: "";
+      width: min(18vw, 220px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--yellow), transparent);
+    }
+
+    .phase-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(58px, 7.2vw, 108px);
+      line-height: .8;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .phase-summary {
+      width: min(590px, 100%);
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.55vw, 20px);
+      line-height: 1.48;
+    }
+
+    .phase-orbit {
+      position: relative;
+      z-index: 5;
+      min-height: min(72vh, 640px);
+      width: min(650px, 100%);
+      align-self: center;
+      justify-self: end;
+    }
+
+    .phase-card {
+      position: absolute;
+      width: clamp(210px, 20vw, 268px);
+      min-height: 132px;
+      padding: 16px;
+      border: 1px solid rgba(246, 247, 243, .18);
+      background:
+        linear-gradient(180deg, rgba(7, 19, 35, .78), rgba(7, 19, 35, .5));
+      backdrop-filter: blur(18px);
+      box-shadow: 0 22px 70px rgba(0, 0, 0, .26);
+      opacity: .95;
+      transform:
+        translate3d(0, calc(var(--drift, 0) * 1px), 0)
+        rotate(var(--tilt, 0deg));
+      transition:
+        opacity .38s ease,
+        transform .38s ease,
+        border-color .38s ease,
+        background .38s ease;
+    }
+
+    .phase-card.is-hot {
+      border-color: rgba(255, 194, 14, .72);
+      background:
+        linear-gradient(180deg, rgba(255, 194, 14, .16), rgba(7, 19, 35, .6));
+    }
+
+    .phase-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px auto auto -1px;
+      width: 42px;
+      height: 3px;
+      background: var(--accent, var(--yellow));
+    }
+
+    .phase-card strong {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--ink);
+      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 950;
+      line-height: 1.12;
+    }
+
+    .phase-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.42;
+    }
+
+    .slot-1 {
+      top: 0;
+      left: 4%;
+      --tilt: -2deg;
+      --accent: var(--yellow);
+    }
+
+    .slot-2 {
+      top: 12%;
+      right: 0;
+      --tilt: 1.5deg;
+      --accent: var(--teal);
+    }
+
+    .slot-3 {
+      top: 38%;
+      left: 0;
+      bottom: auto;
+      --tilt: 1deg;
+      --accent: var(--magenta);
+    }
+
+    .slot-4 {
+      top: 54%;
+      right: 7%;
+      bottom: auto;
+      --tilt: -1.2deg;
+      --accent: var(--blue);
+    }
+
+    .slot-5 {
+      top: 84%;
+      left: 0;
+      --tilt: .8deg;
+      --accent: var(--green);
+    }
+
+    .phase-dots {
+      position: fixed;
+      z-index: 40;
+      right: clamp(18px, 3vw, 38px);
+      top: 50%;
+      display: grid;
+      gap: 12px;
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    body.in-phases .phase-dots {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .phase-dot {
+      width: 12px;
+      height: 12px;
+      padding: 0;
+      border: 1px solid rgba(246, 247, 243, .42);
+      background: rgba(246, 247, 243, .12);
+      cursor: pointer;
+      transform: rotate(45deg);
+      transition: background .22s ease, border-color .22s ease, transform .22s ease;
+    }
+
+    .phase-dot.is-active {
+      border-color: var(--yellow);
+      background: var(--yellow);
+      transform: rotate(45deg) scale(1.22);
+    }
+
+    .closing {
+      position: relative;
+      min-height: 92svh;
+      display: grid;
+      align-items: center;
+      padding: clamp(80px, 12vh, 150px) clamp(18px, 5vw, 72px);
+      background:
+        linear-gradient(180deg, #050b15, rgba(37, 29, 40, .96)),
+        url("launch-os-nrg-assets/architecture-power-grid.png") center / cover no-repeat;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .closing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(0, 30, 46, .96), rgba(5, 11, 21, .52), rgba(37, 29, 40, .9)),
+        linear-gradient(180deg, rgba(0, 0, 0, .7), transparent 54%, rgba(0, 0, 0, .88));
+    }
+
+    .closing-inner {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+    }
+
+    .closing .display-title {
+      font-size: clamp(64px, 11vw, 150px);
+    }
+
+    .closing p {
+      width: min(620px, 100%);
+      margin: 28px 0 34px;
+      color: var(--muted);
+      font-size: clamp(16px, 1.55vw, 20px);
+      line-height: 1.5;
+    }
+
+    .launch-map {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: min(980px, 100%);
+      margin-top: 34px;
+    }
+
+    .launch-map div {
+      min-height: 120px;
+      padding: 16px;
+      border: 1px solid rgba(246, 247, 243, .16);
+      background: rgba(7, 19, 35, .58);
+    }
+
+    .launch-map strong {
+      display: block;
+      color: var(--yellow);
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: .88;
+    }
+
+    .launch-map span {
+      display: block;
+      margin-top: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 950;
+      line-height: 1.28;
+    }
+
+    .case-section {
+      position: relative;
+      min-height: 100svh;
+      padding: clamp(82px, 12vh, 150px) clamp(18px, 5vw, 72px);
+      background:
+        linear-gradient(180deg, rgba(37, 29, 40, .98), rgba(0, 30, 46, .96)),
+        radial-gradient(90% 70% at 75% 18%, rgba(255, 194, 14, .18), transparent 58%);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .case-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(255, 194, 14, .13) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(246, 247, 243, .05) 1px, transparent 1px);
+      background-size: 12.5vw 100%, 100% 120px;
+      opacity: .52;
+      pointer-events: none;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(320px, .62fr);
+      gap: clamp(28px, 6vw, 92px);
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .case-kicker {
+      margin: 0 0 18px;
+      color: var(--yellow);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .case-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(62px, 10vw, 142px);
+      line-height: .8;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .case-copy {
+      display: grid;
+      gap: 18px;
+    }
+
+    .case-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.55vw, 20px);
+      line-height: 1.5;
+    }
+
+    .case-stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .case-step {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 16px;
+      min-height: 82px;
+      align-items: center;
+      border-top: 1px solid rgba(246, 247, 243, .16);
+    }
+
+    .case-step strong {
+      color: var(--yellow);
+      font-family: var(--font-display);
+      font-size: 36px;
+      line-height: .9;
+    }
+
+    .case-step span {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 950;
+      line-height: 1.3;
+    }
+
+    .deliverables {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      width: min(1480px, 100%);
+      margin: clamp(42px, 7vh, 90px) auto 0;
+    }
+
+    .deliverable {
+      min-height: 168px;
+      padding: 17px;
+      border: 1px solid rgba(246, 247, 243, .16);
+      background: rgba(7, 19, 35, .62);
+      backdrop-filter: blur(16px);
+      transition: transform .24s ease, border-color .24s ease, background .24s ease;
+    }
+
+    .deliverable:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 194, 14, .66);
+      background: rgba(255, 194, 14, .1);
+    }
+
+    .deliverable strong {
+      display: block;
+      color: var(--yellow);
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: .88;
+    }
+
+    .deliverable span {
+      display: block;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.38;
+    }
+
+    .file-tree {
+      margin-top: 28px;
+      padding: 20px;
+      border: 1px solid rgba(246, 247, 243, .16);
+      background: rgba(5, 11, 21, .7);
+      color: rgba(246, 247, 243, .74);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 980px) {
+      :root {
+        --nav-h: 68px;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+
+      .nav-center {
+        display: none;
+      }
+
+      .hero-grid,
+      .band-grid,
+      .phase-pin {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        align-items: end;
+        padding-bottom: 28px;
+      }
+
+      .hero-side {
+        max-width: 680px;
+      }
+
+      .hotspot {
+        display: none;
+      }
+
+      .phase-pin {
+        align-content: end;
+        gap: 18px;
+      }
+
+      .phase-orbit {
+        justify-self: stretch;
+        width: 100%;
+        min-height: 260px;
+      }
+
+      .phase-card {
+        width: clamp(190px, 31vw, 260px);
+      }
+
+      .launch-map {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .case-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .deliverables {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar {
+        padding-inline: 14px;
+        gap: 10px;
+      }
+
+      .brand-name {
+        max-width: 110px;
+        font-size: 10px;
+      }
+
+      .text-button {
+        display: none;
+      }
+
+      .entry-panel {
+        padding-top: 0;
+      }
+
+      .entry-title,
+      .hero-title,
+      .display-title,
+      .start-inner .display-title,
+      .closing .display-title {
+        font-size: clamp(54px, 18vw, 86px);
+        line-height: .82;
+      }
+
+      .hero-grid,
+      .metrics,
+      .launch-map,
+      .deliverables {
+        grid-template-columns: 1fr;
+      }
+
+      .case-step {
+        grid-template-columns: 58px 1fr;
+      }
+
+      .metric {
+        min-height: 70px;
+      }
+
+      .section-band,
+      .start-section,
+      .closing {
+        min-height: auto;
+      }
+
+      .band-row {
+        grid-template-columns: 70px 1fr;
+      }
+
+      .phase-runway {
+        height: 660svh;
+      }
+
+      .phase-pin {
+        padding: calc(var(--nav-h) + 22px) 14px 18px;
+        align-content: end;
+      }
+
+      .phase-title {
+        font-size: clamp(46px, 15vw, 74px);
+      }
+
+      .phase-summary {
+        margin-top: 14px;
+        font-size: 14px;
+      }
+
+      .phase-orbit {
+        display: flex;
+        gap: 10px;
+        min-height: 164px;
+        overflow-x: auto;
+        padding: 4px 0 12px;
+        scroll-snap-type: x mandatory;
+      }
+
+      .phase-card {
+        position: relative;
+        inset: auto;
+        flex: 0 0 calc(100vw - 34px);
+        min-height: 146px;
+        scroll-snap-align: start;
+        transform: translate3d(0, calc(var(--drift, 0) * .25px), 0);
+      }
+
+      .phase-dots {
+        right: 12px;
+      }
+
+      .menu-panel {
+        padding-inline: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+
+      .scene-asset,
+      .phase-bg,
+      .phase-card,
+      .hotspot {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="is-locked">
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="MVP Launch OS">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">MVP<br>Launch OS</span>
+    </a>
+    <div class="nav-center" aria-hidden="true">Architecture Build Process</div>
+    <div class="nav-actions">
+      <button class="text-button" type="button" id="osButton">Что такое OS?</button>
+      <button class="icon-button menu-button" type="button" id="menuButton" aria-label="Открыть меню" aria-expanded="false"><span></span></button>
+    </div>
+  </header>
+
+  <aside class="menu-panel" aria-label="Навигация по фазам">
+    <h2>Build<br>Route</h2>
+    <nav class="menu-list">
+      <a class="menu-link" href="#top" data-target="hero"><span>00</span>Стартовая сцена</a>
+      <a class="menu-link" href="#process" data-target="process"><span>01</span>Логика процесса</a>
+      <a class="menu-link" href="#phases" data-phase-jump="0"><span>02</span>Phase 1: смысл</a>
+      <a class="menu-link" href="#phases" data-phase-jump="1"><span>03</span>Phase 2: продукт</a>
+      <a class="menu-link" href="#phases" data-phase-jump="2"><span>04</span>Phase 3: архитектура</a>
+      <a class="menu-link" href="#phases" data-phase-jump="3"><span>05</span>Phase 4: доставка</a>
+      <a class="menu-link" href="#phases" data-phase-jump="4"><span>06</span>Phase 5: запуск</a>
+      <a class="menu-link" href="#case" data-target="case"><span>07</span>Кейс: Salon OS</a>
+    </nav>
+  </aside>
+
+  <aside class="os-popover" aria-live="polite">
+    <h2>Launch OS</h2>
+    <p>Это не “презентация ради презентации”, а рабочая карта MVP: смысл, продукт, архитектура, разработка, QA и запуск собраны в один маршрут для команды.</p>
+  </aside>
+
+  <div class="entry" id="entry">
+    <div class="entry-panel">
+      <p class="entry-kicker">Interactive architecture campaign</p>
+      <h1 class="entry-title">Build Your<br>Launch OS</h1>
+      <p class="entry-copy">Проведи команду от идеи до работающего MVP через понятную цепочку решений, ролей, артефактов и запусков.</p>
+      <button class="primary-button" type="button" id="enterButton">Enter Site <i aria-hidden="true">→</i></button>
+    </div>
+  </div>
+
+  <main id="top">
+    <section class="hero scene" id="hero" aria-label="MVP Launch OS">
+      <img class="scene-asset" src="launch-os-nrg-assets/architecture-power-grid.png" alt="">
+      <article class="hotspot hotspot-a">
+        <b>Один маршрут</b>
+        <p>Команда видит не набор задач, а связанную систему от цели до релиза.</p>
+      </article>
+      <article class="hotspot hotspot-b">
+        <b>Передача без шума</b>
+        <p>Продукт, архитектура и разработка работают по одной карте решений.</p>
+      </article>
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Product design x architecture</p>
+          <h2 class="hero-title">Launch<br>OS Powers<br>MVP.</h2>
+        </div>
+        <div class="hero-side">
+          <p>Мы строим не просто красивый экран. Мы собираем операционную систему MVP, где каждый исполнитель понимает, что делать, почему это важно и где его вклад соединяется с остальной архитектурой.</p>
+          <div class="metrics" aria-label="Ключевые блоки">
+            <div class="metric"><strong>01</strong><span>Смысл и границы</span></div>
+            <div class="metric"><strong>02</strong><span>Архитектура и роли</span></div>
+            <div class="metric"><strong>03</strong><span>Разработка и запуск</span></div>
+          </div>
+          <a class="scroll-cue" href="#process">Scroll to explore</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-band" id="process">
+      <div class="band-grid">
+        <div>
+          <p class="eyebrow">Explore our build process</p>
+          <h2 class="display-title">From idea<br>to launch<br>without drift.</h2>
+        </div>
+        <div class="band-copy">
+          <p>MVP Launch OS превращает хаотичный набор обсуждений в последовательный конвейер: продуктовая гипотеза, архитектура, дизайн, разработка, проверка и передача в эксплуатацию.</p>
+          <div class="band-list">
+            <div class="band-row"><strong>00</strong><span>Единый словарь проекта и критерии успеха</span></div>
+            <div class="band-row"><strong>01</strong><span>Карта ролей, решений и зависимостей</span></div>
+            <div class="band-row"><strong>02</strong><span>Пакет артефактов для команды исполнения</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="start-section" id="start">
+      <div class="start-inner">
+        <p class="eyebrow">Start building with us</p>
+        <h2 class="display-title">Build<br>the system<br>before code.</h2>
+        <p>Ниже маршрут из пяти фаз. Он показывает, как продуктовый смысл постепенно становится архитектурой, задачами, проверками и живым MVP.</p>
+        <a class="primary-button" href="#phases">Scroll to Phase 1 <i aria-hidden="true">↓</i></a>
+      </div>
+    </section>
+
+    <section class="phase-runway" id="phases" aria-label="Фазы запуска MVP">
+      <div class="phase-pin">
+        <img class="phase-bg" src="launch-os-nrg-assets/architecture-power-grid.png" alt="">
+        <div class="phase-copy">
+          <div class="phase-index" id="phaseIndex">PHASE 1</div>
+          <h2 class="phase-title" id="phaseTitle">Meaning<br>Evaluation</h2>
+          <p class="phase-summary" id="phaseSummary">Фиксируем, какую проблему решает MVP, для кого он нужен, где границы первой версии и как команда поймет, что запуск сработал.</p>
+        </div>
+        <div class="phase-orbit" id="phaseOrbit" aria-live="polite">
+          <article class="phase-card slot-1 is-hot"><strong></strong><p></p></article>
+          <article class="phase-card slot-2"><strong></strong><p></p></article>
+          <article class="phase-card slot-3"><strong></strong><p></p></article>
+          <article class="phase-card slot-4"><strong></strong><p></p></article>
+          <article class="phase-card slot-5"><strong></strong><p></p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" id="case">
+      <div class="case-grid">
+        <div>
+          <p class="case-kicker">Client case / ready-to-sell example</p>
+          <h2 class="case-title">Salon<br>Launch<br>OS.</h2>
+          <div class="case-stack">
+            <div class="case-step"><strong>00</strong><span>Владелец приходит с идеей: хочу запись, клиентов, мастеров и повторные визиты без хаоса в мессенджерах.</span></div>
+            <div class="case-step"><strong>04</strong><span>Мы превращаем это в MVP: онлайн-запись, расписание, клиентская база, напоминания, статусы оплат.</span></div>
+            <div class="case-step"><strong>10</strong><span>Команда получает не “обсуждение”, а пакет задач, API, модель данных, QA и план запуска.</span></div>
+          </div>
+        </div>
+        <div class="case-copy">
+          <p>Это пример того, как консультация становится продуктом. Не надо “докручивать руками” после созвона: идея салона сразу раскладывается в файлы, которые понимают владелец, дизайнер, фронтенд, бэкенд, QA и поддержка.</p>
+          <p>На выходе клиент видит не магию и не обещания, а конкретный набор артефактов: что строим, какие экраны нужны, какие данные храним, какие API нужны, как принимать работу и как запускать первую версию.</p>
+          <a class="primary-button" href="case-salon-launch-os/README.md">Open sample package <i aria-hidden="true">→</i></a>
+          <pre class="file-tree">case-salon-launch-os/
+  00_operational_logic.md
+  04_prd.md
+  05_technical_spec.md
+  06_interface_map.md
+  09_data_model.md
+  10_delivery_tasks.md
+  11_qa_acceptance.md
+  12_support_runbook.md</pre>
+        </div>
+      </div>
+
+      <div class="deliverables" aria-label="Salon OS deliverables">
+        <a class="deliverable" href="case-salon-launch-os/04_prd.md"><strong>PRD</strong><span>Цель продукта, роли, сценарии записи, MVP scope и post-MVP backlog.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/06_interface_map.md"><strong>UX</strong><span>Карта экранов: клиент, админ, мастер, расписание, запись, профиль.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/05_technical_spec.md"><strong>SPEC</strong><span>Сервисы, интеграции, уведомления, платежи, роли и ограничения.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/09_data_model.md"><strong>DATA</strong><span>Клиенты, мастера, услуги, слоты, брони, платежи, события аналитики.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/10_delivery_tasks.md"><strong>TASKS</strong><span>Потоки работ для дизайна, фронтенда, бэкенда, QA и запуска.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/11_qa_acceptance.md"><strong>QA</strong><span>Smoke, адаптив, роли, ошибки, отмены, двойные брони и go/no-go.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/12_support_runbook.md"><strong>RUN</strong><span>Релиз, rollback, поддержка, changelog, мониторинг и следующая итерация.</span></a>
+        <a class="deliverable" href="case-salon-launch-os/README.md"><strong>PACK</strong><span>Обзор всего пакета: как продать, показать и передать в разработку.</span></a>
+      </div>
+    </section>
+
+    <section class="closing" id="contact">
+      <div class="closing-inner">
+        <p class="eyebrow">Ready for team execution</p>
+        <h2 class="display-title">One route.<br>One team.<br>One launch.</h2>
+        <p>На выходе команда получает не набор разрозненных документов, а живую систему: кто принимает решения, что строим, как проверяем и как следующий цикл улучшений попадает обратно в архитектуру.</p>
+        <a class="primary-button" href="#top">Run the route again <i aria-hidden="true">↑</i></a>
+        <div class="launch-map" aria-label="Итоговые артефакты">
+          <div><strong>PRD</strong><span>Продуктовая рамка и сценарии</span></div>
+          <div><strong>SPEC</strong><span>Архитектура и технические контракты</span></div>
+          <div><strong>LANES</strong><span>Задачи, роли и зоны ответственности</span></div>
+          <div><strong>QA</strong><span>Проверки, запуск и новая итерация</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="phase-dots" aria-label="Переход по фазам">
+    <button class="phase-dot is-active" type="button" data-dot="0" aria-label="Phase 1"></button>
+    <button class="phase-dot" type="button" data-dot="1" aria-label="Phase 2"></button>
+    <button class="phase-dot" type="button" data-dot="2" aria-label="Phase 3"></button>
+    <button class="phase-dot" type="button" data-dot="3" aria-label="Phase 4"></button>
+    <button class="phase-dot" type="button" data-dot="4" aria-label="Phase 5"></button>
+  </div>
+
+  <script>
+    const body = document.body;
+    const enterButton = document.getElementById("enterButton");
+    const menuButton = document.getElementById("menuButton");
+    const osButton = document.getElementById("osButton");
+    const phaseRunway = document.getElementById("phases");
+    const phaseIndex = document.getElementById("phaseIndex");
+    const phaseTitle = document.getElementById("phaseTitle");
+    const phaseSummary = document.getElementById("phaseSummary");
+    const phaseCards = Array.from(document.querySelectorAll(".phase-card"));
+    const phaseDots = Array.from(document.querySelectorAll(".phase-dot"));
+    const menuLinks = Array.from(document.querySelectorAll(".menu-link"));
+
+    const phases = [
+      {
+        index: "PHASE 1",
+        title: "Meaning<br>Evaluation",
+        summary: "Фиксируем, какую проблему решает MVP, для кого он нужен, где границы первой версии и как команда поймет, что запуск сработал.",
+        cards: [
+          ["Контекст 00", "Цель, аудитория, бизнес-ограничения и причина запуска собраны в общий стартовый бриф."],
+          ["Сценарии 01", "Ключевые пользовательские действия превращаются в карту маршрутов и критичных моментов."],
+          ["Границы 02", "Отделяем MVP от будущих улучшений, чтобы команда не расползалась по второстепенному."],
+          ["Критерии 03", "Заранее фиксируем метрики, признаки готовности и рискованные допущения."],
+          ["Роли", "Понимаем, кто принимает продуктовые, технические и операционные решения."]
+        ]
+      },
+      {
+        index: "PHASE 2",
+        title: "Product<br>Development",
+        summary: "Собираем продуктовую модель: пользовательские потоки, приоритеты, состояния интерфейса, пакет задач и ясную передачу дизайна в разработку.",
+        cards: [
+          ["PRD", "Описываем назначение продукта, сегменты, сценарии, ограничения и ожидаемый результат."],
+          ["UX-карта", "Потоки, состояния, пустые экраны, ошибки и edge cases становятся видимыми заранее."],
+          ["MVP scope", "Фичи разделены на must-have, next и out-of-scope без серых зон."],
+          ["Design handoff", "Компоненты, состояния, контент и правила поведения готовы к реализации."],
+          ["Owner vector", "У каждой части есть владелец, входные данные и критерий приемки."]
+        ]
+      },
+      {
+        index: "PHASE 3",
+        title: "System<br>Design",
+        summary: "Превращаем продуктовый замысел в техническую систему: модули, данные, API, роли сервисов, интеграции и правила масштабирования.",
+        cards: [
+          ["System map", "Фронтенд, бэкенд, данные, интеграции и AI-слои собраны в одну схему."],
+          ["Data model", "Сущности, статусы, права доступа и жизненные циклы описаны до начала кода."],
+          ["API contracts", "Контракты, ошибки, события и зависимости понятны разработчикам заранее."],
+          ["Security", "Границы доверия, секреты, PII и роли доступа вынесены в архитектурные решения."],
+          ["Roadmap", "Технический путь разделен на версии, чтобы MVP не блокировал масштабирование."]
+        ]
+      },
+      {
+        index: "PHASE 4",
+        title: "Delivery<br>Ramp-Up",
+        summary: "Переводим архитектуру в исполнение: task lanes, Definition of Ready, Definition of Done, интеграционный порядок и контроль качества.",
+        cards: [
+          ["Task lanes", "Работа разбита по потокам: продукт, дизайн, фронтенд, бэкенд, данные и QA."],
+          ["DoR", "Каждая задача стартует только с понятным контекстом, макетом, контрактом и владельцем."],
+          ["DoD", "Готовность проверяется через поведение продукта, данные, логи и UX-состояния."],
+          ["Integration", "Порядок сборки снижает риск, что команды ждут друг друга в последний момент."],
+          ["Review loop", "Ревью продукта и архитектуры идут рядом, а не после того, как все уже написано."]
+        ]
+      },
+      {
+        index: "PHASE 5",
+        title: "Fully<br>Operational",
+        summary: "Запускаем MVP как живой продукт: проверка, релиз, поддержка, changelog, аналитика и цикл следующей итерации.",
+        cards: [
+          ["QA pass", "Критичные сценарии, роли, ошибки и данные проходят финальный маршрут проверки."],
+          ["Launch", "Релиз идет с понятным чеклистом, ответственными и планом отката."],
+          ["Telemetry", "События, ошибки, продуктовые метрики и ручные наблюдения собираются с первого дня."],
+          ["Runbook", "Команда знает, как поддерживать продукт, где смотреть проблемы и кто отвечает."],
+          ["Next cycle", "Факты запуска возвращаются в продуктовую и архитектурную карту следующей версии."]
+        ]
+      }
+    ];
+
+    let activePhase = -1;
+    let ticking = false;
+
+    function unlockSite() {
+      body.classList.add("is-entered");
+      body.classList.remove("is-locked");
+      window.setTimeout(() => {
+        const hero = document.getElementById("hero");
+        if (hero) hero.focus?.();
+      }, 250);
+    }
+
+    function closePanels() {
+      body.classList.remove("menu-open", "os-open");
+      menuButton.setAttribute("aria-expanded", "false");
+    }
+
+    function setPhase(index) {
+      if (index === activePhase) return;
+      activePhase = index;
+      const phase = phases[index];
+      phaseIndex.textContent = phase.index;
+      phaseTitle.innerHTML = phase.title;
+      phaseSummary.textContent = phase.summary;
+      phaseCards.forEach((card, cardIndex) => {
+        const data = phase.cards[cardIndex];
+        card.querySelector("strong").textContent = data[0];
+        card.querySelector("p").textContent = data[1];
+        card.classList.toggle("is-hot", cardIndex === index % phaseCards.length);
+      });
+      phaseDots.forEach((dot, dotIndex) => {
+        dot.classList.toggle("is-active", dotIndex === index);
+      });
+      menuLinks.forEach((link) => {
+        link.classList.toggle("is-active", Number(link.dataset.phaseJump) === index);
+      });
+    }
+
+    function runwayMetrics() {
+      const rect = phaseRunway.getBoundingClientRect();
+      const runwayTop = window.scrollY + rect.top;
+      const scrollable = phaseRunway.offsetHeight - window.innerHeight;
+      return { runwayTop, scrollable };
+    }
+
+    function scrollToPhase(index) {
+      const { runwayTop, scrollable } = runwayMetrics();
+      const step = scrollable / phases.length;
+      window.scrollTo({
+        top: runwayTop + step * index + Math.min(step * .28, 220),
+        behavior: "smooth"
+      });
+    }
+
+    function updateScene() {
+      ticking = false;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const docProgress = window.scrollY / maxScroll;
+      document.documentElement.style.setProperty("--scroll", docProgress.toFixed(4));
+
+      const rect = phaseRunway.getBoundingClientRect();
+      const scrollable = Math.max(1, phaseRunway.offsetHeight - window.innerHeight);
+      const raw = Math.min(1, Math.max(0, -rect.top / scrollable));
+      document.documentElement.style.setProperty("--phase-progress", raw.toFixed(4));
+      const inPhases = rect.top < window.innerHeight * .55 && rect.bottom > window.innerHeight * .45;
+      body.classList.toggle("in-phases", inPhases);
+
+      const phaseIndexValue = Math.min(phases.length - 1, Math.max(0, Math.floor(raw * phases.length)));
+      setPhase(phaseIndexValue);
+
+      const local = raw * phases.length - phaseIndexValue;
+      phaseCards.forEach((card, index) => {
+        const wave = Math.sin((raw * Math.PI * 2) + index * .92) * 22;
+        const pull = (local - .5) * (index % 2 === 0 ? 24 : -24);
+        card.style.setProperty("--drift", (wave + pull).toFixed(2));
+      });
+    }
+
+    function requestUpdate() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateScene);
+      }
+    }
+
+    enterButton.addEventListener("click", unlockSite);
+
+    menuButton.addEventListener("click", () => {
+      const opened = body.classList.toggle("menu-open");
+      if (opened) body.classList.remove("os-open");
+      menuButton.setAttribute("aria-expanded", String(opened));
+    });
+
+    osButton.addEventListener("click", () => {
+      const opened = body.classList.toggle("os-open");
+      if (opened) {
+        body.classList.remove("menu-open");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePanels();
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest(".menu-panel, .menu-button, .os-popover, #osButton")) {
+        closePanels();
+      }
+    });
+
+    menuLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const phase = link.dataset.phaseJump;
+        closePanels();
+        if (phase !== undefined) {
+          event.preventDefault();
+          scrollToPhase(Number(phase));
+        }
+      });
+    });
+
+    phaseDots.forEach((dot) => {
+      dot.addEventListener("click", () => scrollToPhase(Number(dot.dataset.dot)));
+    });
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+
+    window.addEventListener("pointermove", (event) => {
+      const x = (event.clientX / window.innerWidth - .5) * 2;
+      const y = (event.clientY / window.innerHeight - .5) * 2;
+      document.documentElement.style.setProperty("--mx", x.toFixed(3));
+      document.documentElement.style.setProperty("--my", y.toFixed(3));
+    }, { passive: true });
+
+    setPhase(0);
+    requestUpdate();
+  </script>
+</body>
+</html>
